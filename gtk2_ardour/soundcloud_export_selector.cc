@@ -20,7 +20,6 @@
 #include <ytkmm/frame.h>
 
 #include "ardour/debug.h"
-#include "ardour/soundcloud_upload.h"
 #include "soundcloud_export_selector.h"
 
 #include <pbd/error.h>
