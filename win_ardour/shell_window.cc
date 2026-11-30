@@ -353,6 +353,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 			std::fprintf (stderr, "airdour_win_shell: smoke-import ok (track 0)\n");
 		} else {
 			std::fprintf (stderr, "airdour_win_shell: smoke-import failed\n");
+			_smoke_failed = true;
 		}
 		std::fflush (stderr);
 	}
@@ -370,6 +371,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 			std::fprintf (stderr, "airdour_win_shell: smoke-save-load FAILED (saved=%d regions0=%d)\n",
 			              _engine_snap.session_saved ? 1 : 0,
 			              _engine_snap.track_has_regions[0] ? 1 : 0);
+			_smoke_failed = true;
 		}
 		std::fflush (stderr);
 	}
@@ -380,6 +382,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 			std::fprintf (stderr, "airdour_win_shell: smoke-export ok → %s\n", exported.c_str ());
 		} else {
 			std::fprintf (stderr, "airdour_win_shell: smoke-export FAILED\n");
+			_smoke_failed = true;
 		}
 		std::fflush (stderr);
 	}
@@ -389,6 +392,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 			std::fprintf (stderr, "airdour_win_shell: smoke-undo ok\n");
 		} else {
 			std::fprintf (stderr, "airdour_win_shell: smoke-undo FAILED\n");
+			_smoke_failed = true;
 		}
 		std::fflush (stderr);
 	}
@@ -398,6 +402,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 			std::fprintf (stderr, "airdour_win_shell: smoke-loop ok\n");
 		} else {
 			std::fprintf (stderr, "airdour_win_shell: smoke-loop FAILED\n");
+			_smoke_failed = true;
 		}
 		std::fflush (stderr);
 	}
