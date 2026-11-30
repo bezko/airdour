@@ -367,6 +367,8 @@ private:
 	void sync_mixer_pan_from_engine ();
 	void sync_mixer_send_from_engine ();
 	void sync_mixer_fx_from_engine ();
+	bool mixer_fx_rack_slot (int track, int* out_slot) const;
+	bool mixer_fx_is_vst2 (int track) const;
 	void sync_transport_loop_from_engine ();
 	void sync_transport_punch_from_engine ();
 	void sync_transport_tempo_from_engine ();
