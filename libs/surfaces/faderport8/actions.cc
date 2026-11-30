@@ -246,24 +246,8 @@ FaderPort8::button_automation (ARDOUR::AutoState as)
 	FaderMode fadermode = _ctrls.fader_mode ();
 	switch (fadermode) {
 		case ModePlugins:
-#if 0 // Plugin Control Automation Mode
-			for (std::list <ProcessorCtrl>::iterator i = _proc_params.begin(); i != _proc_params.end(); ++i) {
-				((*i).ac)->set_automation_state (as);
-			}
-#endif
 			return;
 		case ModeSend:
-			if (first_selected_stripable()) {
-#if 0 // Send Level Automation
-				std::shared_ptr<Stripable> s = first_selected_stripable();
-				std::shared_ptr<AutomationControl> send;
-				uint32_t i = 0;
-				while (0 != (send = s->send_level_controllable (i))) {
-					send->set_automation_state (as);
-					++i;
-				}
-#endif
-			}
 			return;
 		default:
 			break;

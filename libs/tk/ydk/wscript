@@ -73,13 +73,11 @@ libydk_quartz_sources = [
     'quartz/gdkscreen-quartz.c',
     'quartz/gdkselection-quartz.c',
     'quartz/gdkspawn-quartz.c',
-    #'quartz/gdktestutils-quartz.c',
     'quartz/gdkvisual-quartz.c',
     'quartz/gdkwindow-quartz.c',
 ]
 
 libydk_x11_sources = [
-    #'x11/checksettings.c',
     'x11/gdkapplaunchcontext-x11.c',
     'x11/gdkasync.c',
     'x11/gdkcolor-x11.c',
@@ -95,8 +93,6 @@ libydk_x11_sources = [
     'x11/gdkim-x11.c',
     'x11/gdkimage-x11.c',
     'x11/gdkinput-none.c',
-    #'x11/gdkinput-x11.c',
-    #'x11/gdkinput-xfree.c',
     'x11/gdkinput.c',
     'x11/gdkkeys-x11.c',
     'x11/gdkmain-x11.c',
@@ -106,7 +102,6 @@ libydk_x11_sources = [
     'x11/gdkselection-x11.c',
     #'x11/gdksettings.c',
     'x11/gdkspawn-x11.c',
-    #'x11/gdktestutils-x11.c',
     'x11/gdkvisual-x11.c',
     'x11/gdkwindow-x11.c',
     'x11/gdkxftdefaults.c',
@@ -140,7 +135,6 @@ libydk_win32_sources = [
     'win32/gdkscreen-win32.c',
     'win32/gdkselection-win32.c',
     'win32/gdkspawn-win32.c',
-    #'win32/gdktestutils-win32.c',
     'win32/gdkvisual-win32.c',
     'win32/gdkwin32id.c',
     'win32/gdkwindow-win32.c',

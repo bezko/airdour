@@ -24,7 +24,7 @@
  * maintainability. It is not meant to be compiled as a individual compilation
  * unit but to be included like
  *
- * #include "dynamic_screen.c"
+ * #include "dynamic_display.c"
  *
  */
 

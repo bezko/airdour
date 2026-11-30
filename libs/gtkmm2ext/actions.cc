@@ -537,28 +537,7 @@ ActionManager::get_all_actions (std::vector<std::string>& paths,
 		acts.push_back (act);
 
 		/* foreach binding */
-
-#if 0
-		Bindings* bindings = (*map)->bindings();
-
-		if (bindings) {
-
-			KeyboardKey key;
-			Bindings::Operation op;
-
-			key = bindings->get_binding_for_action (*act, op);
-
-			if (key == KeyboardKey::null_key()) {
-				keys.push_back (string());
-			} else {
-				keys.push_back (key.display_label());
-			}
-		} else {
-			keys.push_back (string());
-		}
-#else
 		keys.push_back (string());
-#endif
 	}
 }
 

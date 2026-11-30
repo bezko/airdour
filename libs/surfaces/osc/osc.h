@@ -47,7 +47,6 @@
 #include "pbd/i18n.h"
 
 
-class OSCControllable;
 class OSCRouteObserver;
 class OSCSelectObserver;
 class OSCCueObserver;
@@ -330,8 +329,6 @@ class OSC : public ARDOUR::ControlProtocol, public AbstractUI<OSCUIRequest>
 
 	void send_current_value (const char* path, lo_arg** argv, int argc, lo_message msg);
 	void current_value_query (const char* path, size_t len, lo_arg **argv, int argc, lo_message msg);
-
-	int current_value (const char *path, const char *types, lo_arg **argv, int argc, lo_message msg, void *user_data);
 
 	int catchall (const char *path, const char *types, lo_arg **argv, int argc, lo_message msg);
 	static int _catchall (const char *path, const char *types, lo_arg **argv, int argc, lo_message msg, void *user_data);

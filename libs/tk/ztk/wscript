@@ -60,7 +60,6 @@ def build(bld):
     obj.includes        = ['.', '..', 'ztk']
     obj.name            = 'libztk'
     obj.target          = 'ztk'
-    obj.use             = 'libztk-pixbuf'
     obj.uselib          = 'GLIB GOBJECT'
     obj.defines         = [ 'HAVE_CONFIG_H', '_LARGEFILE64_SOURCE', '_REENTRANT', 'G_LOG_DOMAIN="Gdk"', 'ATK_COMPILATION', '_FILE_OFFSET_BITS=64',
                             'G_DISABLE_SINGLE_INCLUDES', 'ATK_DISABLE_SINGLE_INCLUDES', 'G_DISABLE_DEPRECATED', 'ATK_DISABLE_DEPRECATED',

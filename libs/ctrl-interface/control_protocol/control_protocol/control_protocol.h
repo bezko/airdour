@@ -25,7 +25,6 @@
 #include <list>
 #include <memory>
 #include <string>
-#include <vector>
 
 #include "pbd/signals.h"
 #include "pbd/stateful.h"
@@ -37,7 +36,6 @@
 
 namespace ARDOUR {
 
-class Route;
 class Session;
 class Bundle;
 class Stripable;
@@ -105,43 +103,6 @@ public:
 
 	std::shared_ptr<ARDOUR::Stripable> first_selected_stripable () const;
 
-	/* the model here is as follows:
-
-	   we imagine most control surfaces being able to control
-	   from 1 to N tracks at a time, with a session that may
-	   contain 1 to M tracks, where M may be smaller, larger or
-	   equal to N.
-
-	   the control surface has a fixed set of physical controllers
-	   which can potentially be mapped onto different tracks/busses
-	   via some mechanism.
-
-	   therefore, the control protocol object maintains
-	   a table that reflects the current mapping between
-	   the controls and route object.
-	*/
-
-	void set_route_table_size (uint32_t size);
-	void set_route_table (uint32_t table_index, std::shared_ptr<ARDOUR::Route>);
-	bool set_route_table (uint32_t table_index, uint32_t remote_control_id);
-
-	void route_set_rec_enable (uint32_t table_index, bool yn);
-	bool route_get_rec_enable (uint32_t table_index);
-
-	float route_get_gain (uint32_t table_index);
-	void  route_set_gain (uint32_t table_index, float);
-	float route_get_effective_gain (uint32_t table_index);
-
-	float route_get_peak_input_power (uint32_t table_index, uint32_t which_input);
-
-	bool route_get_muted (uint32_t table_index);
-	void route_set_muted (uint32_t table_index, bool);
-
-	bool route_get_soloed (uint32_t table_index);
-	void route_set_soloed (uint32_t table_index, bool);
-
-	std::string route_get_name (uint32_t table_index);
-
 	virtual std::list<std::shared_ptr<ARDOUR::Bundle> > bundles ();
 
 	virtual bool has_editor () const { return false; }
@@ -157,10 +118,6 @@ public:
 	static void notify_stripable_selection_changed (StripableNotificationListPtr);
 
 protected:
-	void next_track (uint32_t initial_id);
-	void prev_track (uint32_t initial_id);
-
-	std::vector<std::shared_ptr<ARDOUR::Route> > route_table;
 	std::string _name;
 	GlibEventLoopCallback glib_event_callback;
 	virtual void event_loop_precall ();

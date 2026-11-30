@@ -48,7 +48,6 @@ canvas_sources = [
         'root_group.cc',
         'ruler.cc',
         'scroll_group.cc',
-        'stateful_image.cc',
         'step_button.cc',
         'table.cc',
         'text.cc',
@@ -86,70 +85,3 @@ def build(bld):
     obj.vnum         = CANVAS_LIB_VERSION
     obj.install_path = bld.env['LIBDIR']
     obj.defines      += [ 'PACKAGE="' + I18N_PACKAGE + '"' ]
-
-    # canvas unit-tests are outdated
-    if False and bld.env['BUILD_TESTS'] and bld.is_defined('HAVE_CPPUNIT'):
-            unit_testobj              = bld(features = 'cxx cxxprogram')
-            unit_testobj.source       = '''
-                    test/group.cc
-                    test/arrow.cc
-                    test/optimizing_lookup_table.cc
-                    test/polygon.cc
-                    test/types.cc
-                    test/render.cc
-                    test/xml.cc
-                    test/wave_view.cc
-                    test/item.cc
-                    test/testrunner.cpp
-                '''.split()
-
-            unit_testobj.includes     = obj.includes + ['test', '../pbd']
-            unit_testobj.uselib       = 'CPPUNIT SIGCPP CAIROMM GTKMM'
-            unit_testobj.uselib_local = 'libcanvas libgtkmm2ext'
-            unit_testobj.name         = 'libcanvas-unit-tests'
-            unit_testobj.target       = 'run-tests'
-            unit_testobj.install_path = ''
-            unit_testobj.cxxflags     = ['-DPACKAGE="libcanvastest"']
-            unit_testobj.cxxflags     += ['-DDATA_DIR="' + autowaf.normpath(bld.env['DATADIR']) + '"']
-            unit_testobj.cxxflags     += ['-DCONFIG_DIR="' + autowaf.normpath(bld.env['CONFDIR']) + '"']
-            unit_testobj.cxxflags     += ['-DMODULE_DIR="' + autowaf.normpath(bld.env['LIBDIR']) + '"']
-
-            manual_tests              = '''
-                        test/hello_world.cc
-                        test/gtk_many.cc
-                        test/gtk_scene.cc
-                        test/gtk_movement.cc
-                        test/gtk_viewport.cc
-                        test/gtk_drag.cc
-                '''.split()
-
-            for t in manual_tests:
-                    target = t[:-3]
-                    name = t[t.find('/')+1:-3]
-                    manual_testobj = bld(features = 'cxx cxxprogram')
-                    manual_testobj.source = t
-                    manual_testobj.includes = obj.includes + ['test', '../pbd']
-                    manual_testobj.uselib       = 'CPPUNIT SIGCPP CAIROMM GTKMM'
-                    manual_testobj.uselib_local = 'libcanvas libgtkmm2ext'
-                    manual_testobj.name         = 'libcanvas-manual-test-%s' % name
-                    manual_testobj.target       = target
-                    manual_testobj.install_path = ''
-
-            benchmarks = '''
-                        benchmark/items_at_point.cc
-                        benchmark/render_parts.cc
-                        benchmark/render_from_log.cc
-                        benchmark/render_whole.cc
-                '''.split()
-
-            for t in benchmarks:
-                    target = t[:-3]
-                    name = t[t.find('/')+1:-3]
-                    manual_testobj = bld(features = 'cxx cxxprogram')
-                    manual_testobj.source = [ t, 'benchmark/benchmark.cc' ]
-                    manual_testobj.includes = obj.includes + ['test', '../pbd']
-                    manual_testobj.uselib       = 'CPPUNIT SIGCPP CAIROMM GTKMM'
-                    manual_testobj.uselib_local = 'libcanvas libgtkmm2ext'
-                    manual_testobj.name         = 'libcanvas-benchmark-%s' % name
-                    manual_testobj.target       = target
-                    manual_testobj.install_path = ''

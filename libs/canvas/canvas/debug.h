@@ -20,7 +20,6 @@
 #define __CANVAS_DEBUG_H__
 
 #include <cstdint>
-#include <map>
 
 #include "pbd/debug.h"
 
@@ -47,8 +46,6 @@ namespace PBD {
 
 namespace ArdourCanvas {
 	LIBCANVAS_API extern int64_t epoch;
-	LIBCANVAS_API extern std::map<std::string, int64_t> last_time;
-	LIBCANVAS_API extern void checkpoint (std::string, std::string);
 	LIBCANVAS_API extern void set_epoch ();
 	LIBCANVAS_API extern const char* event_type_string (int event_type);
 	LIBCANVAS_API extern int render_count;

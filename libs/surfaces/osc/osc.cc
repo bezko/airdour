@@ -72,7 +72,6 @@
 
 #include "osc_select_observer.h"
 #include "osc.h"
-#include "osc_controllable.h"
 #include "osc_route_observer.h"
 #include "osc_global_observer.h"
 #include "osc_cue_observer.h"
@@ -982,67 +981,6 @@ OSC::session_exported (std::string path, std::string name)
 // end "Application Hook" Handlers //
 
 /* path callbacks */
-
-int
-OSC::current_value (const char */*path*/, const char */*types*/, lo_arg **/*argv*/, int /*argc*/, lo_message /*msg*/, void* /*user_data*/)
-{
-#if 0
-	const char* returl;
-
-	if (argc < 3 || types == 0 || strlen (types) < 3 || types[0] != 's' || types[1] != 's' || types[2] != s) {
-		return 1;
-	}
-
-	const char *returl = argv[1]->s;
-	lo_address addr = find_or_cache_addr (returl);
-
-	const char *retpath = argv[2]->s;
-	/** this call back looks wrong. It appears to send the same information for all queries */
-
-
-	if (strcmp (argv[0]->s, X_("transport_frame")) == 0) {
-
-		if (session) {
-			lo_send (addr, retpath, "i", session->transport_sample());
-		}
-
-	} else if (strcmp (argv[0]->s, X_("transport_speed")) == 0) {
-
-		if (session) {
-			lo_send (addr, retpath, "i", session->transport_sample());
-		}
-
-	} else if (strcmp (argv[0]->s, X_("transport_locked")) == 0) {
-
-		if (session) {
-			lo_send (addr, retpath, "i", session->transport_sample());
-		}
-
-	} else if (strcmp (argv[0]->s, X_("punch_in")) == 0) {
-
-		if (session) {
-			lo_send (addr, retpath, "i", session->transport_sample());
-		}
-
-	} else if (strcmp (argv[0]->s, X_("punch_out")) == 0) {
-
-		if (session) {
-			lo_send (addr, retpath, "i", session->transport_sample());
-		}
-
-	} else if (strcmp (argv[0]->s, X_("rec_enable")) == 0) {
-
-		if (session) {
-			lo_send (addr, retpath, "i", session->transport_sample());
-		}
-
-	} else {
-
-		/* error */
-	}
-#endif
-	return 0;
-}
 
 void
 OSC::routes_list (lo_message msg)

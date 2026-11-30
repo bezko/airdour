@@ -136,13 +136,10 @@ private:
 
 	void notify_solo_changed ();
 	void notify_mute_changed ();
-	void notify_record_enable_changed ();
 	void notify_gain_changed (bool force_update = true);
-	void notify_property_changed (const PBD::PropertyChange&);
 	void notify_panner_azi_changed (bool force_update = true);
 	void notify_panner_width_changed (bool force_update = true);
 	void notify_stripable_deleted ();
-	void notify_processor_changed (bool force_update = true);
 	void update_automation ();
 	void update_meter ();
 	std::string vpot_mode_string ();
@@ -156,7 +153,6 @@ private:
 	std::vector<ARDOUR::AutomationType> possible_pot_parameters;
 	std::vector<ARDOUR::AutomationType> possible_trim_parameters;
 	void set_vpot_parameter (ARDOUR::AutomationType);
-	void show_stripable_name ();
 
 	void mark_dirty ();
 
