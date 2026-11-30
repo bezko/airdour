@@ -459,6 +459,9 @@ _WINDOWS_ONLY_EXCLUDE = set([
         # Hardware surfaces link libgtkmm2ext / libytkmm / cairomm — not on D2D path.
         # control_protocol lives under libs/ctrl-interface (kept).
         'libs/surfaces',
+        # libaaf is linked only by gtk2_ardour; hidapi only by maschine2.
+        'libs/aaf',
+        'libs/hidapi',
         # Data only read by libs/surfaces or gtk2_ardour. Empty click-sound
         # uses the builtin metronome sample.
         'share/web_surfaces',
@@ -1725,8 +1728,7 @@ def build(bld):
         bld.recurse(i)
 
     if bld.env['build_target'] == 'msvc': #For using .def generator
-        # GTK/ytk targets omitted when AIRDOUR_WINDOWS_ONLY excludes the tk tree.
-        gendef_targets = ['libaaf']
+        gendef_targets = []
         if not bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
             gendef_targets = [
                 'libydk-pixbuf', 'libydk', 'libytk', 'libztkmm',

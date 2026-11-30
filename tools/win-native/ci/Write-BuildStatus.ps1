@@ -49,7 +49,7 @@ Prefer vcpkg (x64-windows) with binary caching:
   rubberband vamp-sdk lilv fftw3 aubio
   pthreads4w
 Non-UI third-party still linked: fluidsynth, zita-resampler/convolver,
-  qm-dsp, vamp-plugins, hidapi, aaf, ptformat, libltc, boost (headers).
+  qm-dsp, vamp-plugins, ptformat, libltc, boost (headers).
 Cairo is an optional shell blit (feature gtk-libs / Install-HeadlessDeps -WithGtkLibs).
 NOT linked: cairomm, pangocairo, GTK2/ytk, PortAudio (default path).
 
