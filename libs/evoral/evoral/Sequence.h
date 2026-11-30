@@ -146,16 +146,6 @@ public:
 		}
 	};
 
-#if 0 // NOT USED
-	struct LaterNoteComparator {
-		typedef const Note<Time>* value_type;
-		inline bool operator()(const std::shared_ptr< const Note<Time> > a,
-		                       const std::shared_ptr< const Note<Time> > b) const {
-			return a->time() > b->time();
-		}
-	};
-#endif
-
 	struct LaterNoteEndComparator {
 		typedef const Note<Time>* value_type;
 		inline bool operator()(const std::shared_ptr< const Note<Time> > a,

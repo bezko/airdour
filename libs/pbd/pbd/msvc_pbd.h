@@ -199,10 +199,8 @@ namespace PBD {
 LIBPBD_API char*    PBD_APICALLTYPE realpath    (const char *original_path, char resolved_path[_MAX_PATH+1]);
 LIBPBD_API int      PBD_APICALLTYPE mkstemp     (char *template_name);
 
-/* JE - 30-01-2021 (AFAICT these ones aren't needed any more) */ 
+/* JE - 30-01-2021 (AFAICT this one isn't needed any more) */
 LIBPBD_API bool     PBD_APICALLTYPE TestForMinimumSpecOS(char *revision="currently ignored");
-LIBPBD_API int      PBD_APICALLTYPE ntfs_link   (const char *existing_filepath, const char *link_filepath);
-LIBPBD_API int      PBD_APICALLTYPE ntfs_unlink (const char *link_filepath);
 #endif
 
 }  // namespace PBD */

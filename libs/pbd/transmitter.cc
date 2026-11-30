@@ -71,9 +71,6 @@ Transmitter::deliver ()
 
 	(*send) (channel, str().c_str());
 
-	/* XXX when or how can we delete this ? */
-	// delete foo;
-
 	/* return to a pristine state */
 
 	clear ();
@@ -107,13 +104,4 @@ Transmitter::does_not_return ()
 	} else {
 		return false;
 	}
-}
-
-
-extern "C" {
-  void pbd_c_error (const char *str)
-
-  {
-	PBD::error << str << endmsg;
-  }
 }

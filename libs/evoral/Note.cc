@@ -22,9 +22,7 @@
 #include <limits>
 #include <glib.h>
 
-#if defined WAF_BUILD || !defined COMPILER_MSVC
 #include "evoral/Note.h"
-#endif
 
 #include "temporal/beats.h"
 

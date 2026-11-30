@@ -61,10 +61,12 @@ namespace Temporal {
 }
 
 namespace ARDOUR {
+	class Quantize;
 	class Strum;
 }
 
 class XMLNode;
+class QuantizeDialog;
 
 class ControlPoint;
 class CursorContext;

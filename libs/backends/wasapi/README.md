@@ -34,7 +34,6 @@ Native Windows audio backend implementing `ARDOUR::AudioBackend`.
 
 - DirectSound
 - ASIO / specialized drivers
-- PortAudio MIDI bridge
 - Full SRC library (rubberband/zita) in the WASAPI smoke-only build path
 - Exclusive-mode capture (render exclusive; capture stays shared when opened)
 

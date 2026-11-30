@@ -32,7 +32,7 @@
   #define LIBTEMPORAL_TEMPLATE_DLL_EXPORT __attribute__ ((visibility ("default")))
 #endif
 
-#ifdef LIBTEMPORAL_DLL_EXPORTS // defined if we are building the libtimecode DLL (instead of using it)
+#ifdef LIBTEMPORAL_DLL_EXPORTS // defined if we are building the libtemporal DLL (instead of using it)
     #define LIBTEMPORAL_API LIBTEMPORAL_DLL_EXPORT
     #define LIBTEMPORAL_TEMPLATE_API LIBTEMPORAL_TEMPLATE_DLL_EXPORT
 #else

@@ -197,7 +197,6 @@ Pannerbalance::distribute_one (AudioBuffer& srcbuf, BufferSet& obufs, gain_t gai
 
 				mix_buffers_with_gain (dst, src, nframes, pan);
 
-				/* XXX it would be nice to mark the buffer as written to */
 			}
 
 		} else {
@@ -252,7 +251,6 @@ Pannerbalance::distribute_one_automated (AudioBuffer& srcbuf, BufferSet& obufs,
 		dst[n] += src[n] * pbuf[n];
 	}
 
-	/* XXX it would be nice to mark the buffer as written to */
 }
 
 Panner*

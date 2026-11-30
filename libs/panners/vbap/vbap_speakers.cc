@@ -102,17 +102,6 @@ VBAPSpeakers::choose_speaker_triplets (struct ls_triplet_chain** ls_triplets)
 	 * which can be used in panning.
 	 */
 
-#if 0 // DEVEL/DEBUG
-	for (vector<Speaker>::iterator i = _speakers.begin(); i != _speakers.end(); ++i) {
-		cout << "Speaker " << (*i).id << " @ "
-		  << (*i).coords().x << ", " << (*i).coords().y << ", " << (*i).coords().z
-		  << " azimuth " << (*i).angles().azi
-		  << " elevation " << (*i).angles().ele
-		  << " distance " << (*i).angles().length
-		  << endl;
-	}
-#endif
-
 	int i, j, k, l, table_size;
 	int n_speakers = _speakers.size ();
 
@@ -463,10 +452,6 @@ VBAPSpeakers::calculate_3x3_matrixes (struct ls_triplet_chain* ls_triplets)
 		tr_ptr = tr_ptr->next;
 	}
 
-#if 0 // DEVEL/DEBUG
-	cerr << "@@@ VBAP triplets generate " << triplet_count << " of speaker tuples\n";
-#endif
-
 	triplet = 0;
 
 	_matrices.clear ();
@@ -514,13 +499,6 @@ VBAPSpeakers::calculate_3x3_matrixes (struct ls_triplet_chain* ls_triplets)
 		_speaker_tuples[triplet][0] = tr_ptr->ls_nos[0];
 		_speaker_tuples[triplet][1] = tr_ptr->ls_nos[1];
 		_speaker_tuples[triplet][2] = tr_ptr->ls_nos[2];
-
-#if 0 // DEVEL/DEBUG
-		cerr << "Triplet[" << triplet << "] = "
-		     << tr_ptr->ls_nos[0] << " + "
-		     << tr_ptr->ls_nos[1] << " + "
-		     << tr_ptr->ls_nos[2] << endl;
-#endif
 
 		triplet++;
 
