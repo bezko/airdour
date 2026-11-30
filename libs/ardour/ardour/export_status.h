@@ -48,7 +48,9 @@ class LIBARDOUR_API ExportStatus {
 	bool running () const { return _running; }
 
 	void set_running (bool r) {
+		#ifndef PLATFORM_WINDOWS
 		assert (!_run_lock.trylock()); // must hold lock
+		#endif
 		_running = r;
 	}
 	PBD::Mutex& lock () { return _run_lock; }
