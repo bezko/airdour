@@ -76,7 +76,6 @@ public:
 
 	void maybe_update ();
 	bool event_handler (GdkEvent*);
-	void selection_change ();
 
 private:
 	void context_menu (GdkEventButton*);

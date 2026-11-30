@@ -108,9 +108,7 @@ private:
 	Gtk::Label         group_label;
 	Gtk::Label         insert_label;
 	Gtk::Label         strict_io_label;
-	Gtk::Label         mode_label;
 	Gtk::Label         instrument_label;
-	Gtk::ComboBoxText  mode_combo;
 	Gtk::ComboBoxText  route_group_combo;
 	InstrumentSelector instrument_combo;
 	Gtk::ComboBoxText  insert_at_combo;
@@ -121,10 +119,8 @@ private:
 	std::string type_wanted_to_localized_string (TypeWanted type_wanted);
 	void        refill_channel_setups ();
 	void        refill_route_groups ();
-	void        refill_track_modes ();
 	void        add_route_group (std::shared_ptr<ARDOUR::RouteGroup>);
 	void        group_changed ();
-	void        channel_combo_changed ();
 	bool        channel_separator (const Glib::RefPtr<Gtk::TreeModel>& m, const Gtk::TreeModel::iterator& i);
 	bool        route_separator (const Glib::RefPtr<Gtk::TreeModel>& m, const Gtk::TreeModel::iterator& i);
 	void        maybe_update_name_template_entry ();

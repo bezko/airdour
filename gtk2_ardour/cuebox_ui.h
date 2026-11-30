@@ -120,15 +120,4 @@ private:
 	CueBoxUI* ui;
 };
 
-/* XXX probably for testing only */
-
-class CueBoxWindow : public Gtk::Window
-{
-public:
-	CueBoxWindow ();
-
-	bool on_key_press_event (GdkEventKey*);
-	bool on_key_release_event (GdkEventKey*);
-};
-
 #endif

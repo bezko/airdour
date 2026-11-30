@@ -240,7 +240,6 @@ EditingContext::EditingContext (std::string const & name)
 	if (!_cursors) {
 		_cursors = new MouseCursors;
 		_cursors->set_cursor_set (UIConfiguration::instance().get_icon_set());
-		std::cerr << "Set cursor set to " << UIConfiguration::instance().get_icon_set() << std::endl;
 	}
 
 	set_tooltip (draw_length_selector, _("Note Length to Draw (AUTO uses the current Grid setting)"));

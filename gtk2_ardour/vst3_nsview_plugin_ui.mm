@@ -129,13 +129,6 @@ VST3NSViewPluginUI::view_size_allocate (Gtk::Allocation& allocation)
 		rect.top    = yy;
 		rect.right  = rect.left + allocation.get_width ();
 		rect.bottom = rect.top + allocation.get_height ();
-#if 0
-		if (view->checkSizeConstraint (&rect) != kResultTrue) {
-			view->getSize (&rect);
-		}
-		allocation.set_width (rect.right - rect.left);
-		allocation.set_height (rect.bottom - rect.top);
-#endif
 		bool can_resize = true;
 #if 1 // quirks
 		/* Reason reports canResize() == kResultTrue, but crashes in onSize()
@@ -160,7 +153,6 @@ VST3NSViewPluginUI::view_size_allocate (Gtk::Allocation& allocation)
 void
 VST3NSViewPluginUI::resize_callback (int width, int height)
 {
-	//printf ("VST3NSViewPluginUI::resize_callback %d x %d\n", width, height);
 	IPlugView* view = _vst3->view ();
 	if (!view || _resize_in_progress) {
 		return;

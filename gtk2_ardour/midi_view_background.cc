@@ -168,7 +168,6 @@ void
 MidiViewBackground::setup_note_lines()
 {
 	if (updates_suspended()) {
-		std::cerr << "US\n";
 		return;
 	}
 

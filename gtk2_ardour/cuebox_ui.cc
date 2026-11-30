@@ -469,27 +469,3 @@ CueBoxWidget::on_unmap ()
 {
 	FittedCanvasWidget::on_unmap ();
 }
-
-CueBoxWindow::CueBoxWindow ()
-{
-	CueBoxWidget* tbw = manage (new CueBoxWidget (-1., TriggerBox::default_triggers_per_box * 16.));
-	set_title (_("CueBox for XXXX"));
-
-	set_default_size (-1., TriggerBox::default_triggers_per_box * 16.);
-	add (*tbw);
-	tbw->show ();
-}
-
-bool
-CueBoxWindow::on_key_press_event (GdkEventKey* ev)
-{
-	Gtk::Window& main_window (ARDOUR_UI::instance ()->main_window ());
-	return ARDOUR_UI_UTILS::relay_key_press (ev, &main_window);
-}
-
-bool
-CueBoxWindow::on_key_release_event (GdkEventKey* ev)
-{
-	Gtk::Window& main_window (ARDOUR_UI::instance ()->main_window ());
-	return ARDOUR_UI_UTILS::relay_key_press (ev, &main_window);
-}

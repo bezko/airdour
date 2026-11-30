@@ -243,8 +243,6 @@ class Pianoroll : public CueEditor, public SlipDraggable
 
  private:
 	ArdourCanvas::Ruler*     bbt_ruler;
-	ArdourCanvas::Rectangle* tempo_bar;
-	ArdourCanvas::Rectangle* meter_bar;
 	ArdourCanvas::PianoRollHeader* prh;
 	EditingPolicy _editing_policy;
 	ARDOUR::ColorMode _color_mode;

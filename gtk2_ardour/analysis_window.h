@@ -62,7 +62,6 @@ private:
 	void clear_tracklist();
 
 	void source_selection_changed (Gtk::RadioButton *);
-	void display_model_changed    (Gtk::RadioButton *);
 
 	void show_minmax_changed ();
 	void show_normalized_changed ();

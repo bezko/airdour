@@ -46,10 +46,6 @@ VST3X11PluginUI::VST3X11PluginUI (std::shared_ptr<PlugInsertBase> pib, std::shar
 	_gui_widget.signal_size_allocate ().connect (mem_fun (*this, &VST3X11PluginUI::view_size_allocate));
 	_gui_widget.signal_scroll_event ().connect (sigc::mem_fun (*this, &VST3X11PluginUI::forward_scroll_event), false);
 
-#if 0
-	_gui_widget.add_events (Gdk::POINTER_MOTION_HINT_MASK | Gdk::SCROLL_MASK | Gdk::KEY_PRESS_MASK | Gdk::KEY_RELEASE_MASK | Gdk::BUTTON_PRESS_MASK|Gdk::BUTTON_RELEASE_MASK|Gdk::ENTER_NOTIFY_MASK|Gdk::LEAVE_NOTIFY_MASK|Gdk::SCROLL_MASK);
-#endif
-
 	_gui_widget.show ();
 }
 
@@ -71,11 +67,6 @@ VST3X11PluginUI::view_realized ()
 		assert (0);
 	}
 	_view_realized = true;
-#if 0
-	_gui_widget.set_sensitive (true);
-	_gui_widget.set_can_focus (true);
-	_gui_widget.grab_focus ();
-#endif
 
 	ViewRect rect;
 	if (view->getSize (&rect) == kResultOk) {
@@ -107,13 +98,6 @@ VST3X11PluginUI::view_size_allocate (Gtk::Allocation& allocation)
 	{
 		rect.right = rect.left + allocation.get_width ();
 		rect.bottom = rect.top + allocation.get_height ();
-#if 0
-		if (view->checkSizeConstraint (&rect) != kResultTrue) {
-			view->getSize (&rect);
-		}
-		allocation.set_width (rect.right - rect.left);
-		allocation.set_height (rect.bottom - rect.top);
-#endif
 		if (view->canResize() == kResultTrue) {
 			view->onSize (&rect);
 		}
@@ -123,7 +107,6 @@ VST3X11PluginUI::view_size_allocate (Gtk::Allocation& allocation)
 void
 VST3X11PluginUI::resize_callback (int width, int height)
 {
-	// printf ("VST3X11PluginUI::resize_callback %d x %d\n", width, height);
 	IPlugView* view = _vst3->view ();
 	if (!view || _resize_in_progress) {
 		return;

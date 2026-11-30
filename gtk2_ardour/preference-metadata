@@ -95,7 +95,6 @@
   import embed position insert
 [keyboard-layout]
 [keyboard-layout-name]
-[link-region-and-track-selection]
 [lock-gui-after-seconds]
   lock gui time seconds
 [max-note-height]

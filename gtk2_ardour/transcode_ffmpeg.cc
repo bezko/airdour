@@ -267,21 +267,6 @@ TranscodeFfmpeg::probe ()
 		m_duration = atof (duration_from_format) * m_fps;
 	}
 
-#if 0 /* DEBUG */
-	printf ("FPS: %f\n", m_fps);
-	printf ("Duration: %lu frames\n", (unsigned long)m_duration);
-	printf ("W/H: %ix%i\n", m_width, m_height);
-	printf ("aspect: %f\n", m_aspect);
-	printf ("codec: %s\n", m_codec.c_str());
-	if (m_audio.size() > 0) {
-		for (AudioStreams::iterator it = m_audio.begin(); it < m_audio.end(); ++it) {
-			printf ("audio: %s - %i channels\n",(*it).stream_id.c_str(), (*it).channels);
-		}
-	} else {
-	  printf ("audio: no audio streams in file.\n");
-	}
-#endif
-
 	return true;
 }
 

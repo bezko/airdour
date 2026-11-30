@@ -204,7 +204,6 @@ MidiView::init (std::shared_ptr<MidiTrack> mt)
 
 	_note_group->Event.connect (sigc::mem_fun (*this, &MidiView::note_group_event));
 
-	EditingContext::DropDownKeys.connect (sigc::mem_fun (*this, &MidiView::drop_down_keys));
 	_midi_context.NoteRangeChanged.connect (sigc::mem_fun (*this, &MidiView::view_changed));
 	_midi_context.NoteModeChanged.connect (sigc::mem_fun (*this, &MidiView::note_mode_changed));
 }
@@ -5069,51 +5068,6 @@ MidiView::snap_changed ()
 	}
 
 	create_ghost_note (_last_ghost_x, _last_ghost_y, 0);
-}
-
-void
-MidiView::drop_down_keys ()
-{
-}
-
-void
-MidiView::maybe_select_by_position (GdkEventButton* ev, double /*x*/, double y)
-{
-	if (!_midi_track) {
-		return;
-	}
-
-	/* XXX: This is dead code.  What was it for? */
-
-	double note = y_to_note(y);
-	Events e;
-
-	uint16_t chn_mask = _midi_track->get_playback_channel_mask();
-
-	if (Keyboard::modifier_state_equals (ev->state, Keyboard::TertiaryModifier)) {
-		get_events (e, Evoral::Sequence<Temporal::Beats>::PitchGreaterThanOrEqual, (uint8_t) floor (note), chn_mask);
-	} else if (Keyboard::modifier_state_equals (ev->state, Keyboard::PrimaryModifier)) {
-		get_events (e, Evoral::Sequence<Temporal::Beats>::PitchLessThanOrEqual, (uint8_t) floor (note), chn_mask);
-	} else {
-		return;
-	}
-
-	bool add_mrv_selection = false;
-
-	if (_selection.empty()) {
-		add_mrv_selection = true;
-	}
-
-	for (Events::iterator i = e.begin(); i != e.end(); ++i) {
-		if (_selection.insert (i->second).second) {
-			i->second->set_selected (true);
-			ghost_sync_selection (i->second);
-		}
-	}
-
-	if (add_mrv_selection) {
-		select_self (true);
-	}
 }
 
 void

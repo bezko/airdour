@@ -78,7 +78,6 @@ AddRouteDialog::AddRouteDialog ()
 	, group_label (_("Group:"))
 	, insert_label (_("Position:"))
 	, strict_io_label (_("Pin Mode:"))
-	, mode_label (_("Record Mode:"))
 	, instrument_label (_("Instrument:"))
 	, instrument_combo (InstrumentSelector::ForTrackSelector)
 	, show_on_cue_chkbox (_("Show on Cue Page"))
@@ -94,9 +93,6 @@ AddRouteDialog::AddRouteDialog ()
 	name_template_entry.set_name (X_("AddRouteDialogNameTemplateEntry"));
 	// routes_spinner.set_name (X_("AddRouteDialogSpinner"));
 	channel_combo.set_name (X_("ChannelCountSelector"));
-	mode_combo.set_name (X_("ChannelCountSelector"));
-
-	refill_track_modes ();
 
 	if (builtin_types.empty()) {
 		builtin_types.emplace_back(_("Audio Tracks"), std::string () +
@@ -305,12 +301,6 @@ AddRouteDialog::AddRouteDialog ()
 		ArdourWidgets::set_tooltip (strict_io_combo,
 				_("With strict-i/o enabled, Effect Processors will not modify the number of channels on a track. The number of output channels will always match the number of input channels."));
 
-		/* recording mode */
-		/* XXX disabled Sept 2022 because at present this does nothing */
-		// mode_label.set_alignment (Gtk::ALIGN_END, Gtk::ALIGN_CENTER);
-		// settings_table->attach (mode_label, 4, 5, n, n + 1, Gtk::FILL, Gtk::SHRINK, 0, 0);
-		// settings_table->attach (mode_combo, 5, 6, n, n + 1, Gtk::FILL, Gtk::SHRINK, 0, 0);
-
 		++n;
 	}
 
@@ -337,7 +327,6 @@ AddRouteDialog::AddRouteDialog ()
 
 	name_template_entry.signal_insert_text ().connect (sigc::mem_fun (*this, &AddRouteDialog::name_template_entry_insertion));
 	name_template_entry.signal_delete_text ().connect (sigc::mem_fun (*this, &AddRouteDialog::name_template_entry_deletion));
-	channel_combo.signal_changed().connect (sigc::mem_fun (*this, &AddRouteDialog::channel_combo_changed));
 	channel_combo.set_row_separator_func (sigc::mem_fun (*this, &AddRouteDialog::channel_separator));
 	route_group_combo.set_row_separator_func (sigc::mem_fun (*this, &AddRouteDialog::route_separator));
 	route_group_combo.signal_changed ().connect (sigc::mem_fun (*this, &AddRouteDialog::group_changed));
@@ -408,7 +397,6 @@ AddRouteDialog::trk_template_row_selected ()
 		name_label.set_sensitive (rs.find ("name") != rs.end());
 		group_label.set_sensitive (rs.find ("group") != rs.end());
 		configuration_label.set_sensitive (rs.find ("channels") != rs.end ());
-		mode_label.set_sensitive (rs.find ("track_mode") != rs.end ());
 		instrument_label.set_sensitive (rs.find ("instrument") != rs.end ());
 		strict_io_label.set_sensitive (rs.find ("strict_io") != rs.end());
 
@@ -416,7 +404,6 @@ AddRouteDialog::trk_template_row_selected ()
 		name_template_entry.set_sensitive (rs.find ("name") != rs.end ());
 		route_group_combo.set_sensitive (rs.find ("group") != rs.end());
 		channel_combo.set_sensitive (rs.find ("channels") != rs.end ());
-		mode_combo.set_sensitive (rs.find ("track_mode") != rs.end ());
 		instrument_combo.set_sensitive (rs.find ("instrument") != rs.end ());
 		strict_io_combo.set_sensitive (rs.find ("strict_io") != rs.end());
 
@@ -445,16 +432,6 @@ AddRouteDialog::trk_template_row_selected ()
 			routes_adjustment.set_value (atoi (it->second.c_str()));
 			route_count_now_set_by_template = true;
 			route_count_set_by_template = true;
-		}
-
-		if ((it = rs.find ("track_mode")) != rs.end()) {
-			switch ((ARDOUR::TrackMode) atoi (it->second.c_str())) {
-				case ARDOUR::Normal:
-					mode_combo.set_active_text (_("Normal"));
-					break;
-				default: // "NonLayered" enum is still present for session-format compat
-					break;
-			}
 		}
 
 		if ((it = rs.find ("strict_io")) != rs.end()) {
@@ -486,13 +463,11 @@ AddRouteDialog::trk_template_row_selected ()
 		strict_io_label.set_sensitive (false);
 		show_on_cue_chkbox.set_sensitive (false);
 		configuration_label.set_sensitive (false);
-		mode_label.set_sensitive (false);
 		instrument_label.set_sensitive (false);
 
 		routes_spinner.set_sensitive (true);
 		name_template_entry.set_sensitive (true);
 		channel_combo.set_sensitive (false);
-		mode_combo.set_sensitive (false);
 		instrument_combo.set_sensitive (false);
 		strict_io_combo.set_sensitive (false);
 		route_group_combo.set_sensitive (false);
@@ -548,12 +523,6 @@ AddRouteDialog::name_template_entry_deletion (int, int)
 	} else {
 		name_edited_by_user = true;
 	}
-}
-
-void
-AddRouteDialog::channel_combo_changed ()
-{
-	refill_track_modes ();
 }
 
 std::string
@@ -663,9 +632,6 @@ AddRouteDialog::track_type_chosen ()
 		configuration_label.set_sensitive (true);
 		channel_combo.set_sensitive (true);
 
-		mode_label.set_sensitive (true);
-		mode_combo.set_sensitive (true);
-
 		instrument_label.set_sensitive (false);
 		instrument_combo.set_sensitive (false);
 
@@ -685,9 +651,6 @@ AddRouteDialog::track_type_chosen ()
 
 		configuration_label.set_sensitive (false);
 		channel_combo.set_sensitive (false);
-
-		mode_label.set_sensitive (false);
-		mode_combo.set_sensitive (false);
 
 		instrument_label.set_sensitive (true);
 		instrument_combo.set_sensitive (true);
@@ -709,9 +672,6 @@ AddRouteDialog::track_type_chosen ()
 		configuration_label.set_sensitive (true);
 		channel_combo.set_sensitive (true);
 
-		mode_label.set_sensitive (false);
-		mode_combo.set_sensitive (false);
-
 		instrument_label.set_sensitive (false);
 		instrument_combo.set_sensitive (false);
 
@@ -731,9 +691,6 @@ AddRouteDialog::track_type_chosen ()
 
 		configuration_label.set_sensitive (false);
 		channel_combo.set_sensitive (false);
-
-		mode_label.set_sensitive (false);
-		mode_combo.set_sensitive (false);
 
 		instrument_label.set_sensitive (false);
 		instrument_combo.set_sensitive (false);
@@ -755,9 +712,6 @@ AddRouteDialog::track_type_chosen ()
 		configuration_label.set_sensitive (false);
 		channel_combo.set_sensitive (false);
 
-		mode_label.set_sensitive (false);
-		mode_combo.set_sensitive (false);
-
 		instrument_label.set_sensitive (true);
 		instrument_combo.set_sensitive (true);
 
@@ -777,9 +731,6 @@ AddRouteDialog::track_type_chosen ()
 
 		configuration_label.set_sensitive (true);
 		channel_combo.set_sensitive (true);
-
-		mode_label.set_sensitive (false);
-		mode_combo.set_sensitive (false);
 
 		instrument_label.set_sensitive (false);
 		instrument_combo.set_sensitive (false);
@@ -829,34 +780,9 @@ AddRouteDialog::count ()
 	return (int) floor (routes_adjustment.get_value ());
 }
 
-void
-AddRouteDialog::refill_track_modes ()
-{
-	vector<string> s;
-
-	s.push_back (_("Normal"));
-	set_popdown_strings (mode_combo, s);
-	mode_combo.set_active_text (s.front());
-}
-
 ARDOUR::TrackMode
 AddRouteDialog::mode ()
 {
-	return ARDOUR::Normal;
-
-	/* XXX septemeber 2022: the dialog offers no way to choose anything here */
-
-	std::string str = mode_combo.get_active_text();
-	if (str == _("Normal")) {
-		return ARDOUR::Normal;
-	} else if (str == _("Non Layered")){
-		return ARDOUR::NonLayered;
-	} else {
-		fatal << string_compose (X_("programming error: unknown track mode in add route dialog combo = %1"), str)
-		      << endmsg;
-		abort(); /*NOTREACHED*/
-	}
-	/* keep gcc happy */
 	return ARDOUR::Normal;
 }
 

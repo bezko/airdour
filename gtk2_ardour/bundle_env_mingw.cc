@@ -56,7 +56,7 @@ fixup_bundle_environment (int, char* [], string & localedir)
 	EnvironmentalProtectionAgency::set_global_epa (new EnvironmentalProtectionAgency (true));
 	/* what to do ? */
 	// we should at least set ARDOUR_DATA_PATH to prevent the warning message.
-	// setting a FONTCONFIG_FILE won't hurt either see bundle_env_msvc.cc
+	// setting a FONTCONFIG_FILE won't hurt either
 	// (pangocairo prefers the windows gdi backend unless PANGOCAIRO_BACKEND=fc is set)
 
 	// Unset GTK2_RC_FILES so that only ardour specific files are loaded

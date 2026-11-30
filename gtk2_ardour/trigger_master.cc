@@ -247,11 +247,6 @@ TriggerMaster::owner_prop_change (PropertyChange const& pc)
 	}
 }
 
-void
-TriggerMaster::selection_change ()
-{
-}
-
 bool
 TriggerMaster::event_handler (GdkEvent* ev)
 {

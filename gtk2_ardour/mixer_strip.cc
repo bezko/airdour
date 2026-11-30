@@ -1499,7 +1499,7 @@ MixerStrip::reset_strip_style ()
 			}
 			if (UIConfiguration::instance().get_use_route_color_widely()) {
 				// gpm.set_fader_bg ();
-				gpm.set_fader_fg (gdk_color_to_rgba (route_color_tint()));
+				gpm.set_fader_fg (gdk_color_to_rgba (route_color()));
 			} else {
 				gpm.unset_fader_fg ();
 			}
@@ -1512,7 +1512,7 @@ MixerStrip::reset_strip_style ()
 			}
 			if (UIConfiguration::instance().get_use_route_color_widely()) {
 				// gpm.set_fader_bg ();
-				gpm.set_fader_fg (gdk_color_to_rgba (route_color_tint()));
+				gpm.set_fader_fg (gdk_color_to_rgba (route_color()));
 			} else {
 				gpm.unset_fader_fg ();
 			}
@@ -1526,7 +1526,7 @@ MixerStrip::reset_strip_style ()
 
 			if (!is_master() && UIConfiguration::instance().get_use_route_color_widely()) {
 				// gpm.set_fader_bg ();
-				gpm.set_fader_fg (gdk_color_to_rgba (route_color_tint()));
+				gpm.set_fader_fg (gdk_color_to_rgba (route_color()));
 			} else {
 				gpm.unset_fader_fg ();
 			}

@@ -145,7 +145,6 @@ AutomationTextEntry::on_realize ()
 bool
 AutomationTextEntry::entry_focus_in (GdkEventFocus* ev)
 {
-	std::cerr << "focus in\n";
 	entry.add_modal_grab ();
 	entry.select_region (0, -1);
 	return false;
@@ -154,7 +153,6 @@ AutomationTextEntry::entry_focus_in (GdkEventFocus* ev)
 bool
 AutomationTextEntry::entry_focus_out (GdkEventFocus* ev)
 {
-	std::cerr << "focus out\n";
 	entry.remove_modal_grab ();
 	if (entry_changed) {
 		disconect_signals ();

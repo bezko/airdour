@@ -584,9 +584,9 @@ Editor::LocationMarkers::~LocationMarkers ()
 }
 
 void
-Editor::get_markers_to_ripple (std::shared_ptr<Playlist> target_playlist, timepos_t const & pos, std::vector<ArdourMarker*>& markers)
+Editor::get_markers_to_ripple (std::shared_ptr<Playlist> /*target_playlist*/, timepos_t const & pos, std::vector<ArdourMarker*>& markers)
 {
-	const timepos_t ripple_start = effective_ripple_mark_start (target_playlist, pos);
+	const timepos_t ripple_start = pos;
 
 	for (LocationMarkerMap::const_iterator i = location_markers.begin(); i != location_markers.end(); ++i) {
 		if ( i->first->is_session_range() || i->first->is_auto_punch() || i->first->is_auto_loop()  ) {

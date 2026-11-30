@@ -1815,12 +1815,6 @@ CueEditor::metric_get_bbt (std::vector<ArdourCanvas::Ruler::Mark>& marks, sample
 		break;
 	}
 
-#if 0 // DEBUG GRID
-	for (auto const& g : grid) {
-		std::cout << "Grid " << g.time() <<  " Beats: " << g.beats() << " BBT: " << g.bbt() << " sample: " << g.sample_is_dangerous(_session->nominal_sample_rate ()) << "\n";
-	}
-#endif
-
 	if (grid.empty()) {
 		return;
 	}

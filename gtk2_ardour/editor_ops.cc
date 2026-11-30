@@ -9381,41 +9381,10 @@ Editor::do_ripple (std::shared_ptr<Playlist> target_playlist, timepos_t const & 
 	}
 }
 
-timepos_t
-Editor::effective_ripple_mark_start (std::shared_ptr<Playlist> target_playlist, timepos_t pos)
-{
-#if 0  /* I do not agree with this behavior - at the very least it ignores regions on *other* tracks and the markers that might be associated with them -Ben */
-	/* in the target playlist, find the region before the target
-	 * (implicitly given by @p pos. Allow all markers that occur between
-	 * the end of the region and @p pos to move too. This is
-	 * desired/expected by many (most?) ripple-edit using folk.
-	 */
-
-	std::shared_ptr<RegionList> rl = target_playlist->region_list();
-	timepos_t last_region_end_before_at (pos.time_domain());
-
-	for (RegionList::const_iterator r = rl->begin(); r != rl->end(); ++r) {
-		timepos_t region_end = (*r)->end();
-		if (region_end > last_region_end_before_at && region_end < pos) {
-			last_region_end_before_at = region_end;
-		}
-	}
-
-	if (last_region_end_before_at < pos) {
-		pos = last_region_end_before_at.increment();
-	}
-#endif
-
-	return pos;
-}
-
 void
-Editor::ripple_marks (std::shared_ptr<Playlist> target_playlist, timepos_t at, timecnt_t const & distance)
+Editor::ripple_marks (std::shared_ptr<Playlist> /*target_playlist*/, timepos_t at, timecnt_t const & distance)
 {
 	TempoMap::SharedPtr tmap (TempoMap::use());
-	if (target_playlist) {
-		at = effective_ripple_mark_start (target_playlist, at);
-	}
 
 	XMLNode& before (_session->locations()->get_state());
 	/* do not move locked markers, do notify */
