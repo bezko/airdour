@@ -1955,8 +1955,8 @@ EngineHost::ensure_session ()
 	try {
 		if (!_impl->event_loop) {
 			step ("EventLoop for UI thread");
-			_impl->event_loop = new ShellEventLoop ();
-			EventLoop::set_event_loop_for_thread (_impl->event_loop);
+			_impl->event_loop.reset (new ShellEventLoop ());
+			EventLoop::set_event_loop_for_thread (_impl->event_loop.get ());
 		}
 
 		step ("create temp session");
@@ -2461,8 +2461,8 @@ EngineHost::open_session (const std::string& session_dir, const std::string& sna
 
 	try {
 		if (!_impl->event_loop) {
-			_impl->event_loop = new ShellEventLoop ();
-			EventLoop::set_event_loop_for_thread (_impl->event_loop);
+			_impl->event_loop.reset (new ShellEventLoop ());
+			EventLoop::set_event_loop_for_thread (_impl->event_loop.get ());
 		}
 
 		step ("detach current Session");
