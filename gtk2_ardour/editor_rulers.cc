@@ -1091,12 +1091,6 @@ Editor::metric_get_bbt (std::vector<ArdourCanvas::Ruler::Mark>& marks, int64_t l
 
 	compute_current_bbt_points (grid, lower, upper);
 
-#if 0 // DEBUG GRID
-	for (auto const& g : grid) {
-		std::cout << "Grid " << g.time() <<  " Beats: " << g.beats() << " BBT: " << g.bbt() << " sample: " << g.sample_is_dangerous (_session->nominal_sample_rate ()) << "\n";
-	}
-#endif
-
 	if (distance (grid.begin(), grid.end()) == 0) {
 		return;
 	}

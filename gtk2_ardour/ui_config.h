@@ -111,8 +111,6 @@ public:
 	/** called after the GUI toolkit has been initialized. */
 	UIConfiguration* post_gui_init ();
 
-	std::map<std::string,PBD::ConfigVariableBase*> _my_variables;
-
 #undef UI_CONFIG_VARIABLE
 #define UI_CONFIG_VARIABLE(Type,var,name,value) \
 	Type get_##var () const { return var.get(); } \

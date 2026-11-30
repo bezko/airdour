@@ -122,7 +122,6 @@ StripSilenceDialog::StripSilenceDialog (Session* s, list<RegionView*> const & v)
 	_fade_length->ValueChanged.connect (sigc::mem_fun (*this, &StripSilenceDialog::restart_thread));
 
 	update_silence_rects ();
-	update_threshold_line ();
 
 	_progress_bar.set_text (_("Analyzing"));
 	update_progress_gui (0);
@@ -201,31 +200,8 @@ StripSilenceDialog::drop_rects ()
 }
 
 void
-StripSilenceDialog::update_threshold_line ()
-{
-#if 0
-	int n = 0;
-
-	/* Don't need to lock here as we're not reading the _waves silence details */
-
-	for (list<Wave*>::iterator i = _waves.begin(); i != _waves.end(); ++i) {
-		(*i)->threshold_line->property_x1() = 0;
-		(*i)->threshold_line->property_x2() = _wave_width;
-
-		double const y = alt_log_meter (_threshold.get_value());
-
-		(*i)->threshold_line->property_y1() = (n + 1 - y) * _wave_height;
-		(*i)->threshold_line->property_y2() = (n + 1 - y) * _wave_height;
-	}
-
-	++n;
-#endif
-}
-
-void
 StripSilenceDialog::update ()
 {
-	update_threshold_line ();
 	update_silence_rects ();
 	_progress_bar.set_text ("");
 	update_progress_gui (0);
@@ -333,7 +309,6 @@ StripSilenceDialog::restart_thread ()
 void
 StripSilenceDialog::threshold_changed ()
 {
-	update_threshold_line ();
 	restart_thread ();
 }
 

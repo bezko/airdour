@@ -562,7 +562,6 @@ LV2PluginUI::package(Gtk::Window& win)
 bool
 LV2PluginUI::configure_handler(GdkEventConfigure*)
 {
-	std::cout << "CONFIGURE" << std::endl;
 	return false;
 }
 

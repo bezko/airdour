@@ -604,8 +604,6 @@ class MidiView : public virtual sigc::trackable, public LineMerger
 	virtual bool enter_notify (GdkEventCrossing*);
 	virtual bool leave_notify (GdkEventCrossing*);
 
-	void drop_down_keys ();
-	void maybe_select_by_position (GdkEventButton* ev, double x, double y);
 	void get_events (Events& e, Evoral::Sequence<Temporal::Beats>::NoteOperator op, uint8_t val, int chan_mask = 0);
 
 	void display_patch_changes_on_channel (uint8_t, bool);

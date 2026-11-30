@@ -895,38 +895,6 @@ RouteTimeAxisView::build_display_menu ()
 
 	Gtk::CheckMenuItem* i;
 
-#if 0
-	/* Can't have these options until we have audio-timed MIDI and elastic audio */
-	Menu* time_domain_menu = manage (new Menu);
-	MenuList& time_domain_items = time_domain_menu->items();
-	time_domain_menu->set_name ("ArdourContextMenu");
-	time_domain_items.push_back (CheckMenuElem (_("Audio (wallclock) time")));
-	i = dynamic_cast<Gtk::CheckMenuItem *> (&time_domain_items.back());
-	if (_route->has_own_time_domain() && _route->time_domain() == Temporal::AudioTime) {
-		i->set_active (true);
-	} else {
-		i->set_active (false);
-	}
-	i->signal_activate().connect (sigc::bind (sigc::mem_fun (*this, &RouteUI::set_time_domain), Temporal::AudioTime, true));
-	time_domain_items.push_back (CheckMenuElem (_("Musical (beat) time")));
-	i = dynamic_cast<Gtk::CheckMenuItem *> (&time_domain_items.back());
-	if (_route->has_own_time_domain() && _route->time_domain() == Temporal::BeatTime) {
-		i->set_active (true);
-	} else {
-		i->set_active (false);
-	}
-	i->signal_activate().connect (sigc::bind (sigc::mem_fun (*this, &RouteUI::set_time_domain), Temporal::BeatTime, true));
-	time_domain_items.push_back (CheckMenuElem (_("Follow Session time domain")));
-	i = dynamic_cast<Gtk::CheckMenuItem *> (&time_domain_items.back());
-	if (!_route->has_own_time_domain()) {
-		i->set_active (true);
-	} else {
-		i->set_active (false);
-	}
-	i->signal_activate().connect (sigc::bind (sigc::mem_fun (*this, &RouteUI::clear_time_domain), true));
-	items.push_back (MenuElem (_("Time Domain"), *time_domain_menu));
-#endif
-
 	items.push_back (CheckMenuElem (_("Active")));
 	i = dynamic_cast<Gtk::CheckMenuItem *> (&items.back());
 	bool click_sets_active = true;
@@ -977,28 +945,6 @@ RouteTimeAxisView::show_timestretch (timepos_t const & start, timepos_t const & 
 
 	hide_timestretch ();
 
-#if 0
-	if (ts.empty()) {
-		return;
-	}
-
-
-	/* check that the time selection was made in our route, or our route group.
-	   remember that route_group() == 0 implies the route is *not* in a edit group.
-	*/
-
-	if (!(ts.track == this || (ts.group != 0 && ts.group == _route->route_group()))) {
-		/* this doesn't apply to us */
-		return;
-	}
-
-	/* ignore it if our edit group is not active */
-
-	if ((ts.track != this) && _route->route_group() && !_route->route_group()->is_active()) {
-		return;
-	}
-#endif
-
 	if (timestretch_rect == 0) {
 		timestretch_rect = new ArdourCanvas::Rectangle (canvas_display ());
 		timestretch_rect->set_fill_color (Gtkmm2ext::HSV (UIConfiguration::instance().color ("time stretch fill")).mod (UIConfiguration::instance().modifier ("time stretch fill")).color());
@@ -1033,20 +979,6 @@ RouteTimeAxisView::hide_timestretch ()
 void
 RouteTimeAxisView::show_selection (TimeSelection& ts)
 {
-
-#if 0
-	/* ignore it if our edit group is not active or if the selection was started
-	   in some other track or route group (remember that route_group() == 0 means
-	   that the track is not in an route group).
-	*/
-
-	if (((ts.track != this && !is_child (ts.track)) && _route->route_group() && !_route->route_group()->is_active()) ||
-	    (!(ts.track == this || is_child (ts.track) || (ts.group != 0 && ts.group == _route->route_group())))) {
-		hide_selection ();
-		return;
-	}
-#endif
-
 	TimeAxisView::show_selection (ts);
 }
 
@@ -1128,7 +1060,7 @@ RouteTimeAxisView::route_color_changed ()
 	number_label.set_fixed_colors (gdk_color_to_rgba (color()), gdk_color_to_rgba (color()));
 
 	if (!is_master() && UIConfiguration::instance().get_use_route_color_widely()) {
-		gm.set_fader_fg (gdk_color_to_rgba (route_color_tint ()));
+		gm.set_fader_fg (gdk_color_to_rgba (route_color ()));
 	} else {
 		gm.unset_fader_fg ();
 	}

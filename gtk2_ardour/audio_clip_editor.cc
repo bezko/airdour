@@ -842,7 +842,6 @@ AudioClipEditor::trigger_prop_change (PBD::PropertyChange const & what_changed)
 	EC_LOCAL_TEMPO_SCOPE;
 
 	if (what_changed.contains (Properties::region)) {
-		std::cerr << "TPC\n";
 		set_trigger (ref);
 	}
 }

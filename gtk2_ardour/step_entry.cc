@@ -82,12 +82,6 @@ StepEntry::StepEntry ()
 	, length_divisor_spinner (length_divisor_adjustment)
 	, velocity_adjustment (64.0, 0.0, 127.0, 1.0, 4.0)
 	, velocity_spinner (velocity_adjustment)
-	, bank_adjustment (0, 0.0, 127.0, 1.0, 4.0)
-	, bank_spinner (bank_adjustment)
-	, bank_button (_("+"))
-	, program_adjustment (0, 0.0, 127.0, 1.0, 4.0)
-	, program_spinner (program_adjustment)
-	, program_button (_("+"))
 	, se (0)
 {
 	set_widget_bindings (*this, *bindings, ARDOUR_BINDING_KEY);
@@ -253,8 +247,6 @@ StepEntry::StepEntry ()
 	set_tooltip (&grid_rest_button, _("Insert a grid-unit's rest"), "");
 	set_tooltip (&beat_resync_button, _("Insert a rest until the next beat"), "");
 	set_tooltip (&bar_resync_button, _("Insert a rest until the next bar"), "");
-	set_tooltip (&bank_button, _("Insert a bank change message"), "");
-	set_tooltip (&program_button, _("Insert a program change message"), "");
 	set_tooltip (&back_button, _("Move Insert Position Back by Note Length"), "");
 	set_tooltip (&resync_button, _("Move Insert Position to Edit Point"), "");
 
@@ -333,24 +325,6 @@ StepEntry::StepEntry ()
 	v->pack_start (octave_spinner, false, false);
 	upper_box.pack_start (*v, false, false);
 
-#if 0 // not implemented in StepEditor
-	v = manage (new VBox);
-	l = manage (new Label (_("Bank")));
-	v->set_spacing (6);
-	v->pack_start (*l, false, false);
-	v->pack_start (bank_spinner, false, false);
-	v->pack_start (bank_button, false, false);
-	upper_box.pack_start (*v, false, false);
-
-	v = manage (new VBox);
-	l = manage (new Label (_("Program")));
-	v->set_spacing (6);
-	v->pack_start (*l, false, false);
-	v->pack_start (program_spinner, false, false);
-	v->pack_start (program_button, false, false);
-	upper_box.pack_start (*v, false, false);
-#endif
-
 	velocity_adjustment.signal_value_changed().connect (sigc::mem_fun (*this, &StepEntry::velocity_value_change));
 	length_divisor_adjustment.signal_value_changed().connect (sigc::mem_fun (*this, &StepEntry::length_value_change));
 	dot_adjustment.signal_value_changed().connect (sigc::mem_fun (*this, &StepEntry::dot_value_change));
@@ -360,8 +334,6 @@ StepEntry::StepEntry ()
 	_piano.NoteOff.connect (sigc::mem_fun (*this, &StepEntry::note_off_event_handler));
 	_piano.Rest.connect (sigc::mem_fun (*this, &StepEntry::rest_event_handler));
 
-	program_button.signal_clicked().connect (sigc::mem_fun (*this, &StepEntry::program_click));
-	bank_button.signal_clicked().connect (sigc::mem_fun (*this, &StepEntry::bank_click));
 	beat_resync_button.signal_clicked().connect (sigc::mem_fun (*this, &StepEntry::beat_resync_click));
 	bar_resync_button.signal_clicked().connect (sigc::mem_fun (*this, &StepEntry::bar_resync_click));
 
@@ -694,22 +666,6 @@ StepEntry::dot_value_change ()
 
 	if (se) {
 		se->set_step_edit_cursor_width (note_length());
-	}
-}
-
-void
-StepEntry::program_click ()
-{
-	if (se) {
-		se->step_add_program_change (note_channel(), (int8_t) floor (program_adjustment.get_value()));
-	}
-}
-
-void
-StepEntry::bank_click ()
-{
-	if (se) {
-		se->step_add_bank_change (note_channel(), (int8_t) floor (bank_adjustment.get_value()));
 	}
 }
 

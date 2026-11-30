@@ -21,9 +21,7 @@ console_madness_begin ()
 	bConsole = AttachConsole(ATTACH_PARENT_PROCESS);
 	hStdOut = GetStdHandle(STD_OUTPUT_HANDLE);
 
-	/* re-attach to the console so we can see 'printf()' output etc.
-	 * for MSVC see  gtk2_ardour/msvc/winmain.cc
-	 */
+	/* re-attach to the console so we can see 'printf()' output etc. */
 
 	if ((bConsole) && (IsAConsolePort(hStdOut))) {
 		pStdOut = freopen( "CONOUT$", "w", stdout );
@@ -62,7 +60,7 @@ console_madness_end ()
 
 #elif (defined(COMPILER_MSVC) && defined(NDEBUG) && !defined(RDC_BUILD))
 
-// these are not used here. for MSVC see gtk2_ardour/msvc/winmain.cc
+/* MSVC release builds do not reattach a parent console here. */
 static void console_madness_begin () {}
 static void console_madness_end () {}
 

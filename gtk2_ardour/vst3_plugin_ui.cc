@@ -133,29 +133,9 @@ VST3PluginUI::parameter_update ()
 }
 
 void
-VST3PluginUI::forward_key_event (GdkEventKey* ev)
+VST3PluginUI::forward_key_event (GdkEventKey* /*ev*/)
 {
 	/* NB VST3NSViewPluginUI overrides this */
-#if 0 // -> non_gtk_gui () -> true
-	// TODO: map key-events
-	IPlugView* view = _vst3->view ();
-	switch (gdk_key->type) {
-		case GDK_KEY_PRESS:
-			/* onKeyDown (char16 key, int16 keyCode, int16 modifiers)
-			 * key: unicode code of key
-			 * keyCode: virtual keycode for non ascii keys - see VirtualKeyCodes in keycodes.h
-			 * modifiers	: any combination of modifiers - see KeyModifier in keycodes.h
-			 */
-			view->onKeyDown (ev->keyval, ev->hardware_keycode, ev->state);
-			break;
-		case GDK_KEY_RELEASE:
-			//view->onKeyUp (key, keyCode, modifiers);
-			break;
-			break;
-		default:
-			return;
-	}
-#endif
 }
 
 bool

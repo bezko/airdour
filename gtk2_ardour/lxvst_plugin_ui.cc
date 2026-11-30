@@ -64,8 +64,6 @@ LXVSTPluginUI::resize_callback ()
 				height + _vst->state()->voffset);
 
 		((Gtk::Window*) gtk_parent_window)->resize (width, height + LXVST_H_FIDDLE);
-		if (_vst->state()->linux_plugin_ui_window) {
-		}
 	}
 }
 

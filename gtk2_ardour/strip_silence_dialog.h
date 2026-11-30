@@ -63,13 +63,8 @@ public:
 	void set_state (const XMLNode &);
 
 private:
-	void create_waves ();
-	void canvas_allocation (Gtk::Allocation &);
 	void update_silence_rects ();
-	void resize_silence_rects ();
 	void update ();
-	void update_threshold_line ();
-	void update_stats (ARDOUR::AudioIntervalResult const &);
 	void threshold_changed ();
 	void update_progress_gui (float);
 	void restart_thread ();

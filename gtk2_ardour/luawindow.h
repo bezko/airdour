@@ -66,7 +66,6 @@ public:
 	public:
 		ScriptBuffer (const std::string&);
 		ScriptBuffer (ARDOUR::LuaScriptInfoPtr);
-		//ScriptBuffer (const ScriptBuffer& other);
 		~ScriptBuffer ();
 
 		bool load ();

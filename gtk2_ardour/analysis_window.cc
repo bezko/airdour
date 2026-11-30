@@ -390,23 +390,3 @@ AnalysisWindow::source_selection_changed (Gtk::RadioButton *button)
 	}
 	*/
 }
-
-void
-AnalysisWindow::display_model_changed (Gtk::RadioButton *button)
-{
-	// We are only interested in activation signals, not deactivation signals
-	if (!button->get_active())
-		return;
-
-	/*
-	cerr << "AnalysisWindow: display model = ";
-
-	if (button == &display_model_composite_separate_rb) {
-		cerr << "separate composites of tracks" << endl;
-	} else if (button == &display_model_composite_all_tracks_rb) {
-		cerr << "composite of all tracks" << endl;
-	} else {
-		cerr << "unknown?" << endl;
-	}
-	*/
-}

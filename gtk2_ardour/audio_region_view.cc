@@ -521,7 +521,6 @@ AudioRegionView::reset_width_dependent_items (double pixel_width)
 	_region->transients (analysis_features);
 
 	if (feature_lines.size () != analysis_features.size ()) {
-		cerr << "postponed freature line update.\n"; // XXX
 		// AudioRegionView::transients_changed () will pick up on this
 		return;
 	}

@@ -74,7 +74,6 @@ gtk2_ardour_sources = [
         'cross_cursor.cc',
         'cuebox_ui.cc',
         'cue_editor.cc',
-        'curvetest.cc',
         'debug.cc',
         'dsp_stats_ui.cc',
         'dsp_stats_window.cc',
@@ -584,10 +583,7 @@ def build(bld):
         obj.use    += [ 'libytk', 'libytkmm' ]
         obj.uselib += ' GLIBMM GIOMM PANGOMM PANGOFT2 LIBPNG LIBJPEG'
 
-        if False and bld.is_defined('USE_EXTERNAL_LIBS'):
-            obj.uselib += ' LIBAAF'
-        else:
-            obj.use.extend (['libaaf'])
+        obj.use.extend (['libaaf'])
 
         if bld.is_defined('HAVE_USB'):
             obj.uselib += ' USB'
@@ -607,36 +603,6 @@ def build(bld):
                 obj.source += [ 'vst3_hwnd_plugin_ui.cc' ]
             else:
                 obj.source += [ 'vst3_x11_plugin_ui.cc' ]
-
-#    # Tool to test libcanvas
-#    if re.search ("linux", sys.platform) != None and bld.env['CANVASTESTUI']:
-#        obj = bld (features = 'cxx c cxxprogram')
-#        obj.install_path = None
-#        obj.source    = list(gtk2_ardour_sources)
-#        obj.source    = [ 'ardour_button.cc', 'ui_config.cc', 'tooltips.cc' ]
-#        obj.target    = 'canvas_test'
-#        obj.includes  = ['.', '../libs']
-#        obj.use       = [
-#                'libpbd',
-#                'libardour',
-#                'libardour_cp',
-#                'libtemporal',
-#                'libmidipp',
-#                'libgtkmm2ext',
-#                'libcanvas',
-#                'libptformat',
-#                ]
-#        obj.defines = [
-#                'NOMAIN',
-#                'PACKAGE="' + I18N_PACKAGE + '"',
-#                'DATA_DIR="' + os.path.normpath(bld.env['DATADIR']) + '"',
-#                'CONFIG_DIR="' + os.path.normpath(bld.env['SYSCONFDIR']) + '"',
-#                'LOCALEDIR="' + os.path.normpath(bld.env['LOCALEDIR']) + '"',
-#                ]
-#        obj.linkflags = ''
-#        obj.uselib    = 'UUID FLAC FONTCONFIG GLIBMM GTHREAD GTK OGG CURL DL GTKMM CANVAS FFTW3F LO TAGLIB XML '
-#        # obj.source += [ 'canvas_test.cc', ]
-#        obj.source += [ 'toolbar_test.cc', 'enums.cc']
 
     # executable version of the GTK GUI
     if bld.env['build_target'] == 'mingw' or bld.env['build_target'] == 'msvc':
@@ -684,10 +650,7 @@ def build(bld):
         obj.uselib += ' PANGOCAIRO GDI32'
         obj.defines += ['NOMINMAX']
 
-    if False and bld.is_defined('USE_EXTERNAL_LIBS'):
-        obj.uselib += ' LIBAAF'
-    else:
-        obj.use.extend (['libaaf'])
+    obj.use.extend (['libaaf'])
 
     if bld.is_defined('HAVE_USB'):
         obj.uselib += ' USB'

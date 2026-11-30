@@ -218,18 +218,6 @@ StepEditor::check_step_edit ()
 	delete [] buf;
 }
 
-int
-StepEditor::step_add_bank_change (uint8_t /*channel*/, uint8_t /*bank*/)
-{
-	return 0;
-}
-
-int
-StepEditor::step_add_program_change (uint8_t /*channel*/, uint8_t /*program*/)
-{
-	return 0;
-}
-
 void
 StepEditor::step_edit_sustain (Temporal::Beats beats)
 {

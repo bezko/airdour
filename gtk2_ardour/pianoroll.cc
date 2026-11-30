@@ -231,7 +231,6 @@ Pianoroll::set_inspector_visibility (bool yn)
 void
 Pianoroll::toggle_size()
 {
-	PublicEditor::instance().toggle_main ();
 }
 
 void
@@ -557,30 +556,6 @@ Pianoroll::build_canvas ()
 	CANVAS_DEBUG_NAME (time_line_group, "pianoroll time line group");
 
 	n_timebars = 0;
-
-#if 0 /* these can't be used for anything useful, so don't display them until they can */
-	meter_bar = new ArdourCanvas::Rectangle (h_scroll_group, ArdourCanvas::Rect (0., 0, ArdourCanvas::COORD_MAX, timebar_height * (n_timebars+1)));
-	CANVAS_DEBUG_NAME (meter_bar, "Meter Bar");
-	meter_bar->set_fill(true);
-	meter_bar->set_outline(true);
-	meter_bar->set_outline_what(ArdourCanvas::Rectangle::BOTTOM);
-	meter_bar->set_fill_color (UIConfiguration::instance().color_mod ("meter bar", "marker bar"));
-	meter_bar->set_outline_color (UIConfiguration::instance().color ("marker bar separator"));
-	meter_bar->set_outline_what (ArdourCanvas::Rectangle::BOTTOM);
-
-	n_timebars++;
-
-	tempo_bar = new ArdourCanvas::Rectangle (h_scroll_group, ArdourCanvas::Rect (0.0, timebar_height * n_timebars, ArdourCanvas::COORD_MAX, timebar_height * (n_timebars+1)));
-	CANVAS_DEBUG_NAME (tempo_bar, "Tempo Bar");
-	tempo_bar->set_fill(true);
-	tempo_bar->set_outline(true);
-	tempo_bar->set_outline_what(ArdourCanvas::Rectangle::BOTTOM);
-	tempo_bar->set_fill_color (UIConfiguration::instance().color_mod ("tempo bar", "marker bar"));
-	tempo_bar->set_outline_color (UIConfiguration::instance().color ("marker bar separator"));
-	meter_bar->set_outline_what (ArdourCanvas::Rectangle::BOTTOM);
-
-	n_timebars++;
-#endif
 
 	bbt_ruler = new ArdourCanvas::Ruler (h_scroll_group, &bbt_metric, ArdourCanvas::Rect (0, timebar_height * n_timebars, ArdourCanvas::COORD_MAX, timebar_height * (n_timebars+1)));
 	bbt_ruler->set_font_description (UIConfiguration::instance().get_NormalBoldFont());

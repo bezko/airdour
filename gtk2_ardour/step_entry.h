@@ -134,14 +134,6 @@ private:
 	Gtk::Adjustment velocity_adjustment;
 	Gtk::SpinButton velocity_spinner;
 
-	Gtk::Adjustment bank_adjustment;
-	Gtk::SpinButton bank_spinner;
-	Gtk::Button     bank_button;
-
-	Gtk::Adjustment program_adjustment;
-	Gtk::SpinButton program_spinner;
-	Gtk::Button     program_button;
-
 	void velocity_value_change ();
 	void length_value_change ();
 
@@ -149,8 +141,6 @@ private:
 
 	StepEditor*   se;
 
-	void bank_click ();
-	void program_click ();
 	void beat_resync_click ();
 	void bar_resync_click ();
 

@@ -73,7 +73,6 @@ protected:
 
 	Gtk::Table _table_main;
 	Gtk::Table _table_clocks;
-	Gtk::Table _table_tempo;
 
 private:
 	class RegionFxEntry : public Gtkmm2ext::DnDVBoxChild, public sigc::trackable
@@ -165,11 +164,6 @@ private:
 	Gtk::Label _sync_absolute_label;
 	Gtk::Label _start_label;
 	Gtk::Label _region_fx_label;
-	Gtk::Label _region_tempo_label;
-	Gtk::Label _region_meter_label;
-
-	Gtk::Entry _region_tempo_entry;
-	Gtk::Entry _region_meter_entry;
 
 	Gtk::ToggleButton _audition_button;
 
@@ -193,7 +187,6 @@ private:
 	PBD::ScopedConnection _audition_connection;
 
 	void bounds_changed (const PBD::PropertyChange&);
-	void tempo_changed (const PBD::PropertyChange&);
 	void name_changed ();
 
 	void audition_state_changed (bool);
@@ -215,11 +208,4 @@ private:
 	bool on_delete_event (GdkEventAny*);
 
 	void set_clock_mode_from_primary ();
-
-	bool tempo_entry_key (GdkEventKey*);
-	bool meter_entry_key (GdkEventKey*);
-	void filter_tempo_text (const Glib::ustring&, int*);
-	void filter_meter_text (const Glib::ustring&, int*);
-	bool tempo_entry_focused (GdkEventFocus*);
-	bool meter_entry_focused (GdkEventFocus*);
 };
