@@ -214,6 +214,18 @@ public:
 		}
 	}
 
+	~Impl ()
+	{
+		if (!event_loop) {
+			return;
+		}
+		if (EventLoop::get_event_loop_for_thread () == event_loop) {
+			EventLoop::set_event_loop_for_thread (nullptr);
+		}
+		delete event_loop;
+		event_loop = nullptr;
+	}
+
 	void persist_active_midi_region ()
 	{
 		if (active_midi_track < 0) {
