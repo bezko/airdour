@@ -470,8 +470,9 @@ _WINDOWS_ONLY_EXCLUDE = set([
         # Not release targets. session_utils always links libsuil, which this graph does not build.
         'luasession',
         'session_utils',
-        # Cairo UI LV2 plugins — need cairo; headless graph skips them.
-        # a-comp / a-eq / a-delay / a-limiter / a-gate are DSP-only (no Cairo) so they stay in the Windows-only build.
+        # a-exp links Cairo unconditionally, so the Windows-only graph skips it.
+        # a-comp and a-eq draw with Cairo only under LV2_EXTENDED, which
+        # AIRDOUR_WINDOWS_ONLY clears; a-delay, a-limiter, and a-gate have no Cairo.
         'libs/plugins/a-exp.lv2',
 ])
 

@@ -80,7 +80,6 @@ struct _GtkWindowDecoration
   guint maximized : 1;
   guint maximizable : 1;
   guint decorated : 1;
-  guint real_inner_move : 1;
   guint focused : 1;
 };
 
@@ -142,8 +141,7 @@ gtk_decorated_window_init (GtkWindow   *window)
   deco->maximizing = FALSE;
   deco->maximized = FALSE;
   deco->maximizable = FALSE;
-  deco->real_inner_move = FALSE;
- 
+
   g_object_set_data_full (G_OBJECT (window), I_("gtk-window-decoration"), deco,
 			  (GDestroyNotify) gtk_decoration_free);
   
@@ -225,47 +223,6 @@ gtk_decorated_window_calculate_frame_size (GtkWindow *window)
   gtk_decorated_window_recalculate_regions (window);
 }
 
-static gboolean
-gtk_decorated_window_inner_change (GdkWindow *win,
-				   gint x, gint y,
-				   gint width, gint height,
-				   gpointer user_data)
-{
-  GtkWindow *window = (GtkWindow *)user_data;
-  GtkWidget *widget = GTK_WIDGET (window);
-  GtkWindowDecoration *deco = get_decoration (window);
-
-  if (deco->real_inner_move)
-    {
-      deco->real_inner_move = FALSE;
-      return FALSE;
-    }
-
-  deco->real_inner_move = TRUE;
-  gdk_window_move_resize (widget->window,
-			  window->frame_left, window->frame_top,
-			  width, height);
-
-  gdk_window_move_resize (window->frame,
-			  x - window->frame_left, y - window->frame_top,
-			  width + window->frame_left + window->frame_right,
-			  height + window->frame_top + window->frame_bottom);
-  return TRUE;
-}
-
-static void
-gtk_decorated_window_inner_get_pos (GdkWindow *win,
-				    gint *x, gint *y,
-				    gpointer user_data)
-{
-  GtkWindow *window = (GtkWindow *)user_data;
-
-  gdk_window_get_position (window->frame, x, y);
-  
-  *x += window->frame_left;
-  *y += window->frame_top;
-}
-
 static void
 gtk_decorated_window_realize (GtkWindow   *window)
 {
@@ -279,20 +236,6 @@ gtk_decorated_window_realize (GtkWindow   *window)
   font_desc = pango_font_description_from_string(DECORATION_TITLE_FONT);
   pango_layout_set_font_description (deco->title_layout, font_desc);
   pango_font_description_free (font_desc);
-
-#if 0
-  /* What is this code exactly doing? I remember we were using the
-     decorated windows with the DirectFB port and it did just work,
-     and there was definitely no code in linux-fb involved. */
-  gdk_fb_window_set_child_handler (window->frame,
-				   gtk_decorated_window_inner_change,
-				   gtk_decorated_window_inner_get_pos,
-				   window);
-
-  /* This is a huge hack to make frames have the same shape as
-     the window they wrap */
-  gdk_window_shape_combine_mask (window->frame, GDK_FB_USE_CHILD_SHAPE, 0, 0);
-#endif
 }
 
 
@@ -795,9 +738,7 @@ gtk_decorated_window_move_resize_window (GtkWindow   *window,
 					 gint         height)
 {
   GtkWidget *widget = GTK_WIDGET (window);
-  GtkWindowDecoration *deco = get_decoration (window);
-  
-  deco->real_inner_move = TRUE;
+
   gdk_window_move_resize (widget->window,
 			  x, y, width, height);
 }

@@ -876,39 +876,6 @@ Gtkmm2ext::pixel_size (const string& str, const Pango::FontDescription& font, in
 	Gtkmm2ext::get_ink_pixel_size (layout, width, height);
 }
 
-#if 0
-string
-Gtkmm2ext::fit_to_pixels (const string& str, int pixel_width, Pango::FontDescription& font, int& actual_width, bool with_ellipses)
-{
-	/* DECEMBER 2011: THIS PROTOTYPE OF fit_to_pixels() IS NOT USED
-	   ANYWHERE AND HAS NOT BEEN TESTED.
-	*/
-	Gtk::Label foo;
-	Glib::RefPtr<Pango::Layout> layout = foo.create_pango_layout (str);
-	Glib::RefPtr<const Pango::LayoutLine> line;
-
-	layout->set_font_description (font);
-	layout->set_width (pixel_width * PANGO_SCALE);
-
-	if (with_ellipses) {
-		layout->set_ellipsize (Pango::ELLIPSIZE_END);
-	} else {
-		layout->set_wrap (Pango::WRAP_CHAR);
-	}
-
-	line = layout->get_line (0);
-
-	/* XXX: might need special care to get the ellipsis character, not sure
-	 * how that works
-	 */
-	string s = string (layout->get_text ().substr(line->get_start_index(), line->get_length()));
-
-	cerr << "fit to pixels of " << str << " returns " << s << endl;
-
-	return s;
-}
-#endif
-
 /** Try to fit a string into a given horizontal space by ellipsizing it.
  *  @param cr Cairo context in which the text will be plotted.
  *  @param name Text.

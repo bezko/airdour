@@ -21,8 +21,6 @@
 #include <ydk/gdk.h>
 
 #include <cairomm/cairomm.h>
-#include <ytkmm/window.h>
-#include <ytkmm/label.h>
 
 #include "pbd/i18n.h"
 
@@ -126,31 +124,8 @@ Text::_redraw () const
 	Glib::RefPtr<Pango::Context> context = _canvas->get_pango_context();
 	Glib::RefPtr<Pango::Layout> layout = Pango::Layout::create (context);
 
-#if 0 // def __APPLE__ // Looks like this is no longer needed 2017-03-11, pango 1.36.8, pangomm 2.34.0
-	if (_width_correction < 0.0) {
-		// Pango returns incorrect text width on some OS X
-		// So we have to make a correction
-		// To determine the correct indent take the largest symbol for which the width is correct
-		// and make the calculation
-		Gtk::Window win;
-		Gtk::Label foo;
-		win.add (foo);
-		win.ensure_style ();
-
-		int width = 0;
-		int height = 0;
-		Glib::RefPtr<Pango::Layout> test_layout = foo.create_pango_layout ("H");
-		if (_font_description) {
-			test_layout->set_font_description (*_font_description);
-		}
-		test_layout->get_pixel_size (width, height);
-
-		_width_correction = width*1.5;
-	}
-#else
-        /* don't bother with a conditional here */
-        _width_correction = 0.0;
-#endif
+	/* don't bother with a conditional here */
+	_width_correction = 0.0;
 
 	layout->set_text (_text);
 

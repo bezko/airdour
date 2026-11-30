@@ -49,8 +49,6 @@ protected:
 	 * @param curve_type Chordal (stiff), Uniform(floppy), or Centripetal(medium)
 	 * @param closed Specify if the shape is open or closed
 	 * @param results List of calculated coordinates
-	 * @throws gov.ca.water.shapelite.analysis.CatmullRomException if
-	 * points_per_segment is less than 2.
 	 */
 	static void
 	interpolate (const Points& coordinates, uint32_t points_per_segment, SplineType curve_type, bool closed, Points& results)

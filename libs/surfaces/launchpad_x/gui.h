@@ -74,24 +74,6 @@ private:
 	Glib::RefPtr<Gtk::ListStore> build_midi_port_list (std::vector<std::string> const & ports, bool for_input);
 
 	void active_port_changed (Gtk::ComboBox*,bool for_input);
-
-#if 0
-	struct PressureModeColumns : public Gtk::TreeModel::ColumnRecord {
-		PressureModeColumns() {
-			add (mode);
-			add (name);
-		}
-		Gtk::TreeModelColumn<Push2::PressureMode>  mode;
-		Gtk::TreeModelColumn<std::string> name;
-	};
-
-	PressureModeColumns _pressure_mode_columns;
-	Glib::RefPtr<Gtk::ListStore> build_pressure_mode_columns ();
-	Gtk::ComboBox _pressure_mode_selector;
-	Gtk::Label _pressure_mode_label;
-
-	void reprogram_pressure_mode ();
-#endif
 };
 
 } } /* namespaces */

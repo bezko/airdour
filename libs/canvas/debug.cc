@@ -19,12 +19,9 @@
  */
 
 #include <cstdint>
-#include <iostream>
 #include <ydk/gdk.h>
 #include "canvas/debug.h"
 #include "glib.h"
-
-using namespace std;
 
 PBD::DebugBits PBD::DEBUG::CanvasItems = PBD::new_debug_bit ("canvasitems");
 PBD::DebugBits PBD::DEBUG::CanvasItemsDirtied = PBD::new_debug_bit ("canvasitemsdirtied");
@@ -36,7 +33,6 @@ PBD::DebugBits PBD::DEBUG::CanvasSizeAllocate = PBD::new_debug_bit ("canvassizea
 PBD::DebugBits PBD::DEBUG::CanvasTable = PBD::new_debug_bit ("canvastable");
 
 int64_t ArdourCanvas::epoch;
-map<string, int64_t> ArdourCanvas::last_time;
 int ArdourCanvas::render_count;
 int ArdourCanvas::render_depth;
 int ArdourCanvas::dump_depth;
@@ -45,30 +41,6 @@ void
 ArdourCanvas::set_epoch ()
 {
 	epoch = g_get_monotonic_time ();
-}
-
-void
-ArdourCanvas::checkpoint (string group, string message)
-{
-	int64_t now = g_get_monotonic_time () - epoch;
-
-	map<string, int64_t>::iterator last = last_time.find (group);
-
-	if (last != last_time.end ()) {
-#if 0
-		time_t seconds = now.tv_sec - last->second.tv_sec;
-		suseconds_t useconds = now.tv_usec - last->second.tv_usec;
-		if (useconds < 0) {
-			useconds += 1e6;
-			--seconds;
-		}
-		cout << (now.tv_sec + ((double) now.tv_usec / 1e6)) << " [" << (seconds + ((double) useconds / 1e6)) << "]: " << message << "\n";
-#endif
-	} else {
-		cout << message << "\n";
-	}
-
-	last_time[group] = now;
 }
 
 const char*
