@@ -29,6 +29,7 @@
 #include "evoral/Note.h"
 
 #include <functional>
+#include <memory>
 #include <set>
 #include <string>
 #include <vector>
@@ -61,12 +62,25 @@ private:
 	PBD::RWLock _lock;
 };
 
+struct ShellEventLoopDeleter {
+	void operator() (ShellEventLoop* loop) const
+	{
+		if (!loop) {
+			return;
+		}
+		if (EventLoop::get_event_loop_for_thread () == loop) {
+			EventLoop::set_event_loop_for_thread (nullptr);
+		}
+		delete loop;
+	}
+};
+
 class EngineHost::Impl
 {
 public:
+	std::unique_ptr<ShellEventLoop, ShellEventLoopDeleter> event_loop;
 	AudioEngine* engine;
 	Session* session;
-	ShellEventLoop* event_loop;
 	bool ardour_inited;
 	bool transport_playing;
 	samplecnt_t play_origin_samples;
@@ -154,9 +168,9 @@ public:
 	FadeShape shell_fade_shape;
 
 	Impl ()
-		: engine (nullptr)
+		: event_loop (nullptr)
+		, engine (nullptr)
 		, session (nullptr)
-		, event_loop (nullptr)
 		, ardour_inited (false)
 		, transport_playing (false)
 		, play_origin_samples (0)
@@ -213,6 +227,11 @@ public:
 			rack_slot_count[t] = 0;
 		}
 	}
+
+	Impl (const Impl&) = delete;
+	Impl& operator= (const Impl&) = delete;
+	Impl (Impl&&) = delete;
+	Impl& operator= (Impl&&) = delete;
 
 	void persist_active_midi_region ()
 	{
