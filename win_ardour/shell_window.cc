@@ -3092,6 +3092,45 @@ ShellWindow::sync_mixer_fx_from_engine ()
 	}
 }
 
+bool
+ShellWindow::mixer_fx_rack_slot (int track, int* out_slot) const
+{
+	if (out_slot) {
+		*out_slot = 0;
+	}
+	if (track < 0 || track >= EngineSnapshot::kMeters) {
+		return false;
+	}
+	const int nslots = _engine_snap.insert_slot_count[track];
+	if (nslots <= 0) {
+		return false;
+	}
+	int slot_i = _fx_rack_slot[track];
+	if (slot_i < 0 || slot_i >= nslots) {
+		slot_i = 0;
+	}
+	const EngineSnapshot::InsertSlotSnap& slot = _engine_snap.insert_slots[track][slot_i];
+	if (!slot.ok || slot.name[0] == L'\0') {
+		return false;
+	}
+	if (out_slot) {
+		*out_slot = slot_i;
+	}
+	return true;
+}
+
+bool
+ShellWindow::mixer_fx_is_vst2 (int track) const
+{
+	if (track != 1 || mixer_fx_rack_slot (track, nullptr)) {
+		return false;
+	}
+	if (_engine_snap.vst3_ok && _engine_snap.vst3_name[0] != L'\0') {
+		return false;
+	}
+	return _engine_snap.vst2_ok && _engine_snap.vst2_name[0] != L'\0';
+}
+
 void
 ShellWindow::transport_toggle_record ()
 {
@@ -9191,11 +9230,14 @@ ShellWindow::handle_message (UINT msg, WPARAM wparam, LPARAM lparam)
 			}
 			if (which > 0 && fxi >= 0 && fxi < n_audio_lanes ()) {
 				bool ok = false;
+				int rack_slot = 0;
 				/* Audio 2 + live VST3 → plugin default; else ACE insert defaults. */
-				if (fxi == 1 && _engine_snap.vst3_ok) {
-					ok = _engine.reset_vst3_param (which - 1);
-				} else {
-					ok = _engine.reset_track_fx_param (fxi, which);
+				if (!mixer_fx_rack_slot (fxi, &rack_slot) && !mixer_fx_is_vst2 (fxi)) {
+					if (fxi == 1 && _engine_snap.vst3_ok) {
+						ok = _engine.reset_vst3_param (which - 1);
+					} else {
+						ok = _engine.reset_track_fx_param (fxi, which);
+					}
 				}
 				if (ok) {
 					_engine.poll ();
@@ -10834,7 +10876,12 @@ ShellWindow::on_mouse_down (LPARAM lparam)
 		_drag = DragMode::FxParam3;
 		_drag_index = fxpi3;
 		if (_mixers[fxpi3].drag_fx_param3_to (x)) {
-			if (fxpi3 == 1 && _engine_snap.vst3_ok && _engine_snap.vst3_param_count > 2) {
+			int rack_slot = 0;
+			if (mixer_fx_rack_slot (fxpi3, &rack_slot)) {
+				_engine.set_rack_slot_param (fxpi3, rack_slot, 2, _mixers[fxpi3].fx_param3 ());
+			} else if (mixer_fx_is_vst2 (fxpi3)) {
+				_engine.set_vst2_param (2, _mixers[fxpi3].fx_param3 ());
+			} else if (fxpi3 == 1 && _engine_snap.vst3_ok && _engine_snap.vst3_param_count > 2) {
 				_engine.set_vst3_param (2, _mixers[fxpi3].fx_param3 ());
 			} else {
 				_engine.set_track_eq_gain_h_norm (fxpi3, _mixers[fxpi3].fx_param3 ());
@@ -10854,7 +10901,12 @@ ShellWindow::on_mouse_down (LPARAM lparam)
 		_drag = DragMode::FxParam2;
 		_drag_index = fxpi2;
 		if (_mixers[fxpi2].drag_fx_param2_to (x)) {
-			if (fxpi2 == 1 && _engine_snap.vst3_ok && _engine_snap.vst3_param_count > 1) {
+			int rack_slot = 0;
+			if (mixer_fx_rack_slot (fxpi2, &rack_slot)) {
+				_engine.set_rack_slot_param (fxpi2, rack_slot, 1, _mixers[fxpi2].fx_param2 ());
+			} else if (mixer_fx_is_vst2 (fxpi2)) {
+				_engine.set_vst2_param (1, _mixers[fxpi2].fx_param2 ());
+			} else if (fxpi2 == 1 && _engine_snap.vst3_ok && _engine_snap.vst3_param_count > 1) {
 				_engine.set_vst3_param (1, _mixers[fxpi2].fx_param2 ());
 			} else if (fxpi2 == 5 && _engine_snap.track_gate_ok) {
 				_engine.set_track_gate_hold_norm (fxpi2, _mixers[fxpi2].fx_param2 ());
@@ -10882,7 +10934,12 @@ ShellWindow::on_mouse_down (LPARAM lparam)
 		_drag = DragMode::FxParam;
 		_drag_index = fxpi;
 		if (_mixers[fxpi].drag_fx_param_to (x)) {
-			if (fxpi == 1 && _engine_snap.vst3_ok) {
+			int rack_slot = 0;
+			if (mixer_fx_rack_slot (fxpi, &rack_slot)) {
+				_engine.set_rack_slot_param (fxpi, rack_slot, 0, _mixers[fxpi].fx_param ());
+			} else if (mixer_fx_is_vst2 (fxpi)) {
+				_engine.set_vst2_param (0, _mixers[fxpi].fx_param ());
+			} else if (fxpi == 1 && _engine_snap.vst3_ok) {
 				_engine.set_vst3_param (0, _mixers[fxpi].fx_param ());
 			} else if (fxpi == 5 && _engine_snap.track_gate_ok) {
 				_engine.set_track_gate_threshold_norm (fxpi, _mixers[fxpi].fx_param ());
@@ -10910,7 +10967,11 @@ ShellWindow::on_mouse_down (LPARAM lparam)
 	for (int ui = 0; ui < kTracks; ++ui) {
 		if (_mixers[ui].hit_fx_bypass (x, y)) {
 			if (_engine.is_linked () && _engine.snapshot ().session_ok) {
-				(void)_engine.toggle_vst3_bypass ();
+				if (mixer_fx_is_vst2 (ui)) {
+					(void)_engine.toggle_vst2_bypass ();
+				} else {
+					(void)_engine.toggle_vst3_bypass ();
+				}
 				_engine.poll ();
 				_engine_snap = _engine.snapshot ();
 				sync_mixer_fx_from_engine ();
@@ -10921,7 +10982,9 @@ ShellWindow::on_mouse_down (LPARAM lparam)
 		const int ri = _mixers[ui].hit_fx_param_reset (x, y);
 		if (ri >= 0) {
 			if (_engine.is_linked () && _engine.snapshot ().session_ok) {
-				(void)_engine.reset_vst3_param (ri);
+				if (!mixer_fx_is_vst2 (ui)) {
+					(void)_engine.reset_vst3_param (ri);
+				}
 				_engine.poll ();
 				_engine_snap = _engine.snapshot ();
 				sync_mixer_fx_from_engine ();
@@ -10931,7 +10994,11 @@ ShellWindow::on_mouse_down (LPARAM lparam)
 		}
 		if (_mixers[ui].hit_fx_unload (x, y)) {
 			if (_engine.is_linked () && _engine.snapshot ().session_ok) {
-				(void)_engine.unload_vst3 ();
+				if (mixer_fx_is_vst2 (ui)) {
+					(void)_engine.unload_vst2 ();
+				} else {
+					(void)_engine.unload_vst3 ();
+				}
 				_engine.poll ();
 				_engine_snap = _engine.snapshot ();
 				sync_mixer_fx_from_engine ();
@@ -10999,7 +11066,9 @@ ShellWindow::on_mouse_down (LPARAM lparam)
 					_engine.insert_track_eq (fxi);
 				}
 			} else if (fxi == 1) {
-				if (_engine_snap.vst3_ok && _mixers[fxi].has_fx ()) {
+				if (mixer_fx_is_vst2 (fxi) && _mixers[fxi].has_fx ()) {
+					_engine.toggle_vst2_bypass ();
+				} else if (_engine_snap.vst3_ok && _mixers[fxi].has_fx ()) {
 					/* Live VST3 on Audio 2 — click toggles bypass (no Comp SC). */
 					_engine.toggle_vst3_bypass ();
 				} else if (_mixers[fxi].has_fx ()) {
@@ -11250,7 +11319,13 @@ ShellWindow::on_mouse_move (LPARAM lparam)
 
 	if (_drag == DragMode::FxParam && _drag_index >= 0 && _drag_index < kTracks) {
 		if (_mixers[_drag_index].drag_fx_param_to (x)) {
-			if (_drag_index == 1 && _engine_snap.vst3_ok) {
+			int rack_slot = 0;
+			if (mixer_fx_rack_slot (_drag_index, &rack_slot)) {
+				_engine.set_rack_slot_param (
+					_drag_index, rack_slot, 0, _mixers[_drag_index].fx_param ());
+			} else if (mixer_fx_is_vst2 (_drag_index)) {
+				_engine.set_vst2_param (0, _mixers[_drag_index].fx_param ());
+			} else if (_drag_index == 1 && _engine_snap.vst3_ok) {
 				_engine.set_vst3_param (0, _mixers[_drag_index].fx_param ());
 			} else if (_drag_index == 5 && _engine_snap.track_gate_ok) {
 				_engine.set_track_gate_threshold_norm (
@@ -11280,7 +11355,13 @@ ShellWindow::on_mouse_move (LPARAM lparam)
 
 	if (_drag == DragMode::FxParam2 && _drag_index >= 0 && _drag_index < kTracks) {
 		if (_mixers[_drag_index].drag_fx_param2_to (x)) {
-			if (_drag_index == 1 && _engine_snap.vst3_ok && _engine_snap.vst3_param_count > 1) {
+			int rack_slot = 0;
+			if (mixer_fx_rack_slot (_drag_index, &rack_slot)) {
+				_engine.set_rack_slot_param (
+					_drag_index, rack_slot, 1, _mixers[_drag_index].fx_param2 ());
+			} else if (mixer_fx_is_vst2 (_drag_index)) {
+				_engine.set_vst2_param (1, _mixers[_drag_index].fx_param2 ());
+			} else if (_drag_index == 1 && _engine_snap.vst3_ok && _engine_snap.vst3_param_count > 1) {
 				_engine.set_vst3_param (1, _mixers[_drag_index].fx_param2 ());
 			} else if (_drag_index == 5 && _engine_snap.track_gate_ok) {
 				_engine.set_track_gate_hold_norm (
@@ -11308,7 +11389,13 @@ ShellWindow::on_mouse_move (LPARAM lparam)
 
 	if (_drag == DragMode::FxParam3 && _drag_index >= 0 && _drag_index < kTracks) {
 		if (_mixers[_drag_index].drag_fx_param3_to (x)) {
-			if (_drag_index == 1 && _engine_snap.vst3_ok && _engine_snap.vst3_param_count > 2) {
+			int rack_slot = 0;
+			if (mixer_fx_rack_slot (_drag_index, &rack_slot)) {
+				_engine.set_rack_slot_param (
+					_drag_index, rack_slot, 2, _mixers[_drag_index].fx_param3 ());
+			} else if (mixer_fx_is_vst2 (_drag_index)) {
+				_engine.set_vst2_param (2, _mixers[_drag_index].fx_param3 ());
+			} else if (_drag_index == 1 && _engine_snap.vst3_ok && _engine_snap.vst3_param_count > 2) {
 				_engine.set_vst3_param (2, _mixers[_drag_index].fx_param3 ());
 			} else {
 				_engine.set_track_eq_gain_h_norm (
