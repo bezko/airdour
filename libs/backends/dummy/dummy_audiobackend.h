@@ -378,6 +378,7 @@ class DummyAudioBackend : public AudioBackend, public PortEngineSharedImpl
 		uint32_t _n_midi_inputs;
 		uint32_t _n_midi_outputs;
 		MidiPortMode _midi_mode;
+		std::string _midi_option;
 
 		uint32_t _systemic_input_latency;
 		uint32_t _systemic_output_latency;

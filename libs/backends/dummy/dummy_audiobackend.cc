@@ -78,6 +78,7 @@ DummyAudioBackend::DummyAudioBackend (AudioEngine& e, AudioBackendInfo& info)
 	, _n_midi_inputs (0)
 	, _n_midi_outputs (0)
 	, _midi_mode (MidiNoEvents)
+	, _midi_option ()
 	, _systemic_input_latency (0)
 	, _systemic_output_latency (0)
 	, _processed_samples (0)
@@ -357,6 +358,7 @@ DummyAudioBackend::enumerate_midi_options () const
 int
 DummyAudioBackend::set_midi_option (const std::string& opt)
 {
+	_midi_option = opt;
 	_midi_mode = MidiNoEvents;
 	if (opt == _("1 in, 1 out, Silence")) {
 		_n_midi_inputs = _n_midi_outputs = 1;
@@ -392,7 +394,7 @@ DummyAudioBackend::set_midi_option (const std::string& opt)
 std::string
 DummyAudioBackend::midi_option () const
 {
-	return ""; // TODO
+	return _midi_option;
 }
 
 /* State Control */
