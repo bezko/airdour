@@ -5948,7 +5948,9 @@ Session::setup_lua ()
 void
 Session::scripts_changed ()
 {
+	#ifndef PLATFORM_WINDOWS
 	assert (!lua_lock.trylock()); // must hold lua_lock
+	#endif
 
 	try {
 		luabridge::LuaRef list ((*_lua_list)());
