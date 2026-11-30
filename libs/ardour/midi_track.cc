@@ -40,9 +40,6 @@
 #include "evoral/midi_util.h"
 
 #include "ardour/amp.h"
-#ifdef HAVE_BEATBOX
-#include "ardour/beatbox.h"
-#endif
 #include "ardour/buffer_set.h"
 #include "ardour/debug.h"
 #include "ardour/delivery.h"
@@ -122,11 +119,6 @@ MidiTrack::init ()
 	_disk_reader->reset_tracker ();
 
 	_disk_writer->DataRecorded.connect_same_thread (*this, std::bind (&MidiTrack::data_recorded, this, _1));
-
-#ifdef HAVE_BEATBOX
-	_beatbox.reset (new BeatBox (_session));
-	add_processor (_beatbox, PostFader);
-#endif
 
 	return 0;
 }

@@ -53,9 +53,6 @@
 #include "ardour/audio_track.h"
 #include "ardour/audio_port.h"
 #include "ardour/audioengine.h"
-#ifdef HAVE_BEATBOX
-#include "ardour/beatbox.h"
-#endif
 #include "ardour/boost_debug.h"
 #include "ardour/buffer.h"
 #include "ardour/buffer_set.h"
@@ -3513,11 +3510,6 @@ Route::set_processor_state (const XMLNode& node, int version)
 			assert (is_master ());
 			_volume->set_state (**niter, version);
 			new_order.push_back (_volume);
-#ifdef HAVE_BEATBOX
-		} else if (prop->value() == "beatbox" && _beatbox) {
-			_beatbox->set_state (**niter, Stateful::current_state_version);
-			new_order.push_back (_beatbox);
-#endif
 		} else if (prop->value() == "meter") {
 			_meter->set_state (**niter, version);
 			new_order.push_back (_meter);
@@ -5727,12 +5719,6 @@ Route::setup_invisible_processors ()
 			continue;
 		}
 
-#ifdef HAVE_BEATBOX
-		/* XXX temporary hack while we decide on visibility */
-		if (std::dynamic_pointer_cast<BeatBox> (proc)) {
-			continue;
-		}
-#endif
 		if (proc->display_to_user ()) {
 			new_processors.push_back (proc);
 		}
@@ -5847,15 +5833,6 @@ Route::setup_invisible_processors ()
 		trim = new_processors.begin();
 	}
 
-#ifdef HAVE_BEATBOX
-	/* BEATBOX (for MIDI) */
-
-	if (_beatbox) {
-		ProcessorList::iterator insert_pos = trim;
-		++insert_pos;
-		new_processors.insert (insert_pos, _beatbox);
-	}
-#endif
 	/* INTERNAL RETURN */
 
 	/* doing this here means that any monitor control will come after

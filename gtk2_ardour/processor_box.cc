@@ -56,9 +56,6 @@
 #include "ardour/amp.h"
 #include "ardour/audio_track.h"
 #include "ardour/audioengine.h"
-#ifdef HAVE_BEATBOX
-#include "ardour/beatbox.h"
-#endif
 #include "ardour/internal_return.h"
 #include "ardour/internal_send.h"
 #include "ardour/luaproc.h"
@@ -3136,12 +3133,6 @@ ProcessorBox::maybe_add_processor_to_ui_list (std::weak_ptr<Processor> w)
 			have_ui = true;
 		}
 	}
-#ifdef HAVE_BEATBOX
-	else if (std::dynamic_pointer_cast<BeatBox> (p)) {
-		cerr << "Have UI for beatbox\n";
-		have_ui = true;
-	}
-#endif
 	if (!have_ui) {
 		return;
 	}
@@ -3210,19 +3201,12 @@ ProcessorBox::add_processor_to_display (std::weak_ptr<Processor> p)
 
 	std::shared_ptr<Send> send = std::dynamic_pointer_cast<Send> (processor);
 	std::shared_ptr<PortInsert> ext = std::dynamic_pointer_cast<PortInsert> (processor);
-#ifdef HAVE_BEATBOX
-	std::shared_ptr<BeatBox> bb = std::dynamic_pointer_cast<BeatBox> (processor);
-#endif
 	std::shared_ptr<UnknownProcessor> stub = std::dynamic_pointer_cast<UnknownProcessor> (processor);
 	std::shared_ptr<SurroundSend> sursend = std::dynamic_pointer_cast<SurroundSend> (processor);
 
 	//faders and meters are not deletable, copy/paste-able, so they shouldn't be selectable
 
-#ifdef HAVE_BEATBOX
-	if (!send && !plugin_insert && !ext && !stub && !bb && !sursend) {
-#else
 	if (!send && !plugin_insert && !ext && !stub && !sursend) {
-#endif
 		e->set_selectable(false);
 	}
 
@@ -4009,9 +3993,6 @@ ProcessorBox::processor_can_be_edited (std::shared_ptr<Processor> processor)
 	    std::dynamic_pointer_cast<Return> (processor) ||
 	    std::dynamic_pointer_cast<PluginInsert> (processor) ||
 	    std::dynamic_pointer_cast<PortInsert> (processor)
-#ifdef HAVE_BEATBOX
-	    || std::dynamic_pointer_cast<BeatBox> (processor)
-#endif
 		) {
 		return true;
 	}
@@ -4040,9 +4021,6 @@ ProcessorBox::get_editor_window (std::shared_ptr<Processor> processor, bool use_
 	std::shared_ptr<PluginInsert> plugin_insert;
 	std::shared_ptr<PortInsert> port_insert;
 
-#ifdef HAVE_BEATBOX
-	std::shared_ptr<BeatBox> beatbox;
-#endif
 	Window* gidget = 0;
 
 	/* This method may or may not return a Window, but if it does not it
@@ -4157,21 +4135,6 @@ ProcessorBox::get_editor_window (std::shared_ptr<Processor> processor, bool use_
 
 		gidget = io_selector;
 
-#ifdef HAVE_BEATBOX
-	} else if ((beatbox = std::dynamic_pointer_cast<BeatBox> (processor)) != 0) {
-
-		Window* w = get_processor_ui (beatbox);
-		BBGUI* bbg = 0;
-
-		if (!w) {
-			bbg = new BBGUI (beatbox);
-			set_processor_ui (beatbox, bbg);
-		} else {
-			bbg = dynamic_cast<BBGUI*> (w);
-		}
-
-		gidget = bbg;
-#endif
 	}
 
 	return gidget;

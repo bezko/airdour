@@ -279,11 +279,6 @@ Editor::time_fx (RegionList& regions, Temporal::ratio_t ratio, bool pitching, bo
 		case 7:
 			current_timefx->request.algorithm = TimeFXRequest::StaffPad;
 			break;
-	#ifdef HAVE_SOUNDTOUCH
-		case 8:
-			current_timefx->request.algorithm = TimeFXRequest::SoundTouch;
-			break;
-	#endif
 		default:
 			/* default/4 */
 			transients = Transients; peaklock = true; longwin = false; shortwin = false;
@@ -316,11 +311,6 @@ Editor::time_fx (RegionList& regions, Temporal::ratio_t ratio, bool pitching, bo
 #endif
 
 	current_timefx->request.opts = (int) options;
-
-#ifdef HAVE_SOUNDTOUCH
-	current_timefx->request.quick_seek = current_timefx->quick_button.get_active();
-	current_timefx->request.antialias = !current_timefx->antialias_button.get_active();
-#endif
 
 	current_timefx->request.done = false;
 	current_timefx->request.cancel = false;
@@ -392,11 +382,6 @@ Editor::do_timefx (bool fixed_end)
 				case TimeFXRequest::StaffPad:
 					fx = new SPStretch (*_session, current_timefx->request);
 					break;
-#ifdef HAVE_SOUNDTOUCH
-				case TimeFXRequest::SoundTouch:
-					fx = new STStretch (*_session, current_timefx->request);
-					break;
-#endif
 				default:
 					fx = new RBStretch (*_session, current_timefx->request);
 					break;

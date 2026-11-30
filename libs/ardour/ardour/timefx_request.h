@@ -28,23 +28,17 @@ namespace ARDOUR {
 	enum Algorithm {
 		Rubberband,
 		StaffPad,
-		SoundTouch,
 	};
 
 		TimeFXRequest()
 			: algorithm (Rubberband)
 			, time_fraction(0,1)
 			, pitch_fraction(0)
-			, quick_seek(false)
-			, antialias(false)
 			, opts(0) {}
 
 		Algorithm algorithm;
 		Temporal::ratio_t time_fraction;
 		float pitch_fraction;
-		/* SoundTouch */
-		bool  quick_seek;
-		bool  antialias;
 		/* RubberBand */
 		int   opts; // really RubberBandStretcher::Options
 	};

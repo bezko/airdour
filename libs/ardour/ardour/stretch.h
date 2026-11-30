@@ -51,23 +51,4 @@ class LIBARDOUR_API SPStretch : public Filter {
 
 }
 
-#ifdef HAVE_SOUNDTOUCH
-#include <soundtouch/SoundTouch.h>
-
-namespace ARDOUR {
-
-class LIBARDOUR_API STStretch : public Filter {
-  public:
-	STStretch (ARDOUR::Session&, TimeFXRequest&);
-	~STStretch ();
-
-	int run (std::shared_ptr<ARDOUR::Region>, PBD::Progress* progress = 0);
-
-  private:
-	TimeFXRequest& tsr;
-};
-
-} /* namespace */
-#endif
-
 

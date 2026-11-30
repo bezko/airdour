@@ -32,11 +32,6 @@ namespace ARDOUR {
 class Session;
 class AsyncMIDIPort;
 
-/* this is mostly a placeholder because I suspect that at some
-   point we will want to add more members to accommodate
-   certain types of requests to the MIDI UI
-*/
-
 struct LIBARDOUR_API MidiUIRequest : public BaseUI::BaseRequestObject {
   public:
 	MidiUIRequest () { }
@@ -63,7 +58,6 @@ class LIBARDOUR_API MidiControlUI : public AbstractUI<MidiUIRequest>
 
 	bool midi_input_handler (Glib::IOCondition, std::weak_ptr<AsyncMIDIPort>);
 	void reset_ports ();
-	void clear_ports ();
 
 	static MidiControlUI* _instance;
 };

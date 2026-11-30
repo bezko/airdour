@@ -56,7 +56,6 @@ class LIBARDOUR_API AudioTrack : public Track
 	XMLNode& state (bool save_template) const;
 
   private:
-	int  deprecated_use_diskstream_connections ();
 	void set_state_part_two ();
 	void set_state_part_three ();
 };

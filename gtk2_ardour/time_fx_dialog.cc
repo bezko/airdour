@@ -58,8 +58,6 @@ TimeFXDialog::TimeFXDialog (Editor& e, bool pitch, timecnt_t const & oldlen, tim
 	, editor (e)
 	, pitching (pitch)
 	, stretch_opts_label (_("Contents"))
-	, quick_button (_("Quick but Ugly"))
-	, antialias_button (_("Skip Anti-aliasing"))
 	, precise_button (_("Minimize time distortion"))
 	, preserve_formants_button(_("Preserve Formants"))
 	, fixed_end (fixed_end)
@@ -181,14 +179,6 @@ TimeFXDialog::TimeFXDialog (Editor& e, bool pitch, timecnt_t const & oldlen, tim
 
 		duration_clock->ValueChanged.connect (sigc::mem_fun (*this, &TimeFXDialog::duration_clock_changed));
 		duration_adjustment.signal_value_changed().connect (sigc::mem_fun (*this, &TimeFXDialog::duration_adjustment_changed));
-
-		/* SoundTouch */
-		quick_button.set_name (N_("TimeFXButton"));
-		table->attach (quick_button, 1, 2, row, row+1, Gtk::FILL, Gtk::EXPAND, 0, 0);
-		row++;
-
-		antialias_button.set_name (N_("TimeFXButton"));
-		table->attach (antialias_button, 1, 2, row, row+1, Gtk::FILL, Gtk::EXPAND, 0, 0);
 
 		add_button (_("Stretch/Shrink"), Gtk::RESPONSE_ACCEPT);
 
@@ -339,16 +329,8 @@ TimeFXDialog::options_changed ()
 	}
 
 	precise_button.hide ();
-	quick_button.hide ();
-	antialias_button.hide ();
 
 	switch (mode) {
-#ifdef HAVE_SOUNDTOUCH
-		case 8:
-			quick_button.show ();
-			antialias_button.show ();
-			break;
-#endif
 		case 7:
 			break;
 		default:

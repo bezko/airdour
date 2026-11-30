@@ -53,10 +53,6 @@ public:
 	Gtk::Label            stretch_opts_label;
 	Gtk::VBox             upper_button_box;
 
-	/* SoundTouch */
-	Gtk::CheckButton      quick_button;
-	Gtk::CheckButton      antialias_button;
-
 	/* RubberBand */
 	Gtk::CheckButton      precise_button;
 	Gtk::CheckButton      preserve_formants_button;

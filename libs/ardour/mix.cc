@@ -31,62 +31,6 @@ using std::min;
 using std::max;
 using namespace ARDOUR;
 
-#if defined (ARCH_X86) && defined (BUILD_SSE_OPTIMIZATIONS)
-// Debug wrappers
-
-float
-debug_compute_peak (const ARDOUR::Sample *buf, pframes_t nsamples, float current)
-{
-	if ( ((intptr_t)buf % 16) != 0) {
-		std::cerr << "compute_peak(): buffer unaligned!" << std::endl;
-	}
-
-	return x86_sse_compute_peak(buf, nsamples, current);
-}
-
-void
-debug_apply_gain_to_buffer (ARDOUR::Sample *buf, pframes_t nframes, float gain)
-{
-	if ( ((intptr_t)buf % 16) != 0) {
-		std::cerr << "apply_gain_to_buffer(): buffer unaligned!" << std::endl;
-	}
-
-	x86_sse_apply_gain_to_buffer(buf, nframes, gain);
-}
-
-void
-debug_mix_buffers_with_gain (ARDOUR::Sample *dst, const ARDOUR::Sample *src, pframes_t nframes, float gain)
-{
-	if ( ((intptr_t)dst & 15) != 0) {
-		std::cerr << "mix_buffers_with_gain(): dst unaligned!" << std::endl;
-	}
-
-	if ( ((intptr_t)dst & 15) != ((intptr_t)src & 15) ) {
-		std::cerr << "mix_buffers_with_gain(): dst & src don't have the same alignment!" << std::endl;
-		mix_buffers_with_gain(dst, src, nframes, gain);
-	} else {
-		x86_sse_mix_buffers_with_gain(dst, src, nframes, gain);
-	}
-}
-
-void
-debug_mix_buffers_no_gain (ARDOUR::Sample *dst, const ARDOUR::Sample *src, pframes_t nframes)
-{
-	if ( ((intptr_t)dst & 15) != 0) {
-		std::cerr << "mix_buffers_no_gain(): dst unaligned!" << std::endl;
-	}
-
-	if ( ((intptr_t)dst & 15) != ((intptr_t)src & 15) ) {
-		std::cerr << "mix_buffers_no_gain(): dst & src don't have the same alignment!" << std::endl;
-		mix_buffers_no_gain(dst, src, nframes);
-	} else {
-		x86_sse_mix_buffers_no_gain(dst, src, nframes);
-	}
-}
-
-#endif
-
-
 float
 default_compute_peak (const ARDOUR::Sample * buf, pframes_t nsamples, float current)
 {
