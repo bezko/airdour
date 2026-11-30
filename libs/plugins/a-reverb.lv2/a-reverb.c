@@ -235,7 +235,7 @@ reverb (b_reverb* r,
 	}
 
 	if (!isfinite_local(y_1_0)) { y_1_0 = 0; }
-	if (!isfinite_local(yy1_1)) { yy1_0 = 0; }
+	if (!isfinite_local(yy1_0)) { yy1_0 = 0; }
 	if (!isfinite_local(y_1_1)) { y_1_1 = 0; }
 	if (!isfinite_local(yy1_1)) { yy1_1 = 0; }
 
