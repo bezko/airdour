@@ -374,8 +374,8 @@ void
 SystemExec::make_wargs (char** a)
 {
 	std::string wa = cmd;
-	if (cmd[0] != '"' && cmd[cmd.size()] != '"' && strchr(cmd.c_str(), ' ')) { wa = "\"" + cmd + "\""; }
-	std::replace(cmd.begin(), cmd.end(), '/', '\\' );
+	if (!cmd.empty() && cmd[0] != '"' && cmd.back() != '"' && strchr(cmd.c_str(), ' ')) { wa = "\"" + cmd + "\""; }
+	std::replace(wa.begin(), wa.end(), '/', '\\' );
 	char **tmp = ++a;
 	while (tmp && *tmp) {
 		wa.append(" \"");
@@ -393,8 +393,8 @@ void
 SystemExec::make_argp (std::string args)
 {
 	std::string wa = cmd;
-	if (cmd[0] != '"' && cmd[cmd.size()] != '"' && strchr(cmd.c_str(), ' ')) { wa = "\"" + cmd + "\""; }
-	std::replace(cmd.begin(), cmd.end(), '/', '\\' );
+	if (!cmd.empty() && cmd[0] != '"' && cmd.back() != '"' && strchr(cmd.c_str(), ' ')) { wa = "\"" + cmd + "\""; }
+	std::replace(wa.begin(), wa.end(), '/', '\\' );
 	wa.append(" ");
 	wa.append(args);
 	w_args = strdup(wa.c_str());
