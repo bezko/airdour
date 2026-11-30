@@ -200,10 +200,6 @@ public:
 	void copy_to_outputs (BufferSet& bufs, DataType type, pframes_t nframes, samplecnt_t offset);
 	void flush_buffers (pframes_t nframes);
 
-	/* AudioTrack::deprecated_use_diskstream_connections() needs these */
-
-	int set_ports (const std::string& str);
-
 	void set_scale_provider (ScaleProvider*);
 
 protected:

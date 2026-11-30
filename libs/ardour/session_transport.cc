@@ -2112,36 +2112,6 @@ Session::sync_source_changed (SyncSource type, samplepos_t pos, pframes_t cycle_
 
 	TransportMasterManager::instance().unblock_disk_output ();
 
-#if 0
-	we should not be treating specific transport masters as special cases because there maybe > 1 of a particular type
-
-	std::shared_ptr<MTC_TransportMaster> mtc_master = std::dynamic_pointer_cast<MTC_TransportMaster> (master);
-
-	if (mtc_master) {
-		mtc_master->ActiveChanged.connect_same_thread (mtc_status_connection, std::bind (&Session::mtc_status_changed, this, _1));
-		MTCSyncStateChanged(mtc_master->locked() );
-	} else {
-		int canderef (1);
-		if (_mtc_active.compare_exchange_strong (canderef, 0)) {
-			MTCSyncStateChanged( false );
-		}
-		mtc_status_connection.disconnect ();
-	}
-
-	std::shared_ptr<LTC_TransportMaster> ltc_master = std::dynamic_pointer_cast<LTC_TransportMaster> (master);
-
-	if (ltc_master) {
-		ltc_master->ActiveChanged.connect_same_thread (ltc_status_connection, std::bind (&Session::ltc_status_changed, this, _1));
-		LTCSyncStateChanged (ltc_master->locked() );
-	} else {
-		int canderef (1);
-		if (_ltc_active.compare_exchange_strong (canderef, 0)) {
-			LTCSyncStateChanged( false );
-		}
-		ltc_status_connection.disconnect ();
-	}
-#endif
-
 	DEBUG_TRACE (DEBUG::Slave, string_compose ("set new slave to %1\n", master));
 
 	// need to queue this for next process() cycle

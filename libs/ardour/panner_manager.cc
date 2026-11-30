@@ -202,40 +202,6 @@ PannerManager::select_panner (ChanCount in, ChanCount out, std::string const uri
 	}
 	if (rv) { return rv; }
 
-	/* no exact match, look for good fit on inputs and variable on outputs */
-
-#if 0
-	priority = 0;
-	/* unused, so far Ardour only features 4 panners:
-	 * in =  1 ; out =  2 // Mono to Stereo
-	 * in =  2 ; out =  2 // Equal Power Stereo
-	 * in =  2 ; out =  2 // Stereo Balance
-	 * in = -1 ; out = -1 // VBAP
-	 */
-
-	for (list<PannerInfo*>::iterator p = panner_info.begin(); p != panner_info.end(); ++p) {
-		PanPluginDescriptor const& d ((*p)->descriptor);
-
-		if (d.in == nin && d.out == -1 && d.priority > priority) {
-			priority = d.priority;
-			rv = *p;
-		}
-	}
-	if (rv) { return rv; }
-
-	/* no exact match, look for good fit on outputs and variable on inputs */
-	priority = 0;
-	for (list<PannerInfo*>::iterator p = panner_info.begin(); p != panner_info.end(); ++p) {
-		PanPluginDescriptor const& d ((*p)->descriptor);
-
-		if (d.in == -1 && d.out == nout && d.priority > priority) {
-			priority = d.priority;
-			rv = *p;
-		}
-	}
-	if (rv) { return rv; }
-#endif
-
 	/* no exact match, look for variable fit on inputs and outputs */
 	priority = 0;
 	for (list<PannerInfo*>::iterator p = panner_info.begin(); p != panner_info.end(); ++p) {

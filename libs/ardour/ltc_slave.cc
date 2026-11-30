@@ -295,43 +295,6 @@ LTC_TransportMaster::equal_ltc_sample_time(LTCFrame *a, LTCFrame *b) {
 	return true;
 }
 
-#if 0
-static ostream& operator<< (ostream& ostr, LTCFrame& a)
-{
-	ostr
-		<< a.hours_tens
-		<< a.hours_units << ':'
-		<< a.mins_tens
-		<< a.mins_units  << ':'
-		<< a.secs_tens
-		<< a.secs_units  << ':'
-		<< a.frame_tens
-		<< a.frame_units
-		<< (a.dfbit ? 'D' : ' ')
-		    ;
-	return ostr;
-}
-#endif
-
-#if 0
-static ostream& operator<< (ostream& ostr, SMPTETimecode& t)
-{
-	for (size_t i = 0; i < sizeof (t.timezone); ++i) {
-		ostr << t.timezone[i];
-	}
-	ostr << ' '
-	     << t.years << ' '
-	     << t.months << ' '
-	     << t.days << ' '
-	     << t.hours << ' '
-	     << t.mins << ' '
-	     << t.secs << ' '
-	     << t.frame
-		;
-	return ostr;
-}
-#endif
-
 bool
 LTC_TransportMaster::detect_discontinuity(LTCFrameExt *sample, int fps, bool fuzzy)
 {

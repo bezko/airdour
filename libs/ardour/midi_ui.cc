@@ -56,8 +56,6 @@ MidiControlUI::~MidiControlUI ()
 {
 	/* stop the thread */
 	quit ();
-	/* drop all ports as GIO::Sources */
-	clear_ports ();
 	/* we no longer exist */
 	_instance = 0;
 }
@@ -95,11 +93,6 @@ MidiControlUI::midi_input_handler (IOCondition ioc, std::weak_ptr<AsyncMIDIPort>
 	}
 
 	return true;
-}
-
-void
-MidiControlUI::clear_ports ()
-{
 }
 
 void

@@ -73,7 +73,6 @@ class RouteCommentEditor;
 namespace ARDOUR {
 
 class Amp;
-class BeatBox;
 class DelayLine;
 class Delivery;
 class DiskReader;
@@ -638,9 +637,6 @@ protected:
 	std::shared_ptr<Pannable>         _pannable;
 	std::shared_ptr<DiskReader>       _disk_reader;
 	std::shared_ptr<DiskWriter>       _disk_writer;
-#ifdef HAVE_BEATBOX
-	std::shared_ptr<BeatBox>       _beatbox;
-#endif
 	std::shared_ptr<MonitorControl>   _monitoring_control;
 	std::shared_ptr<SurroundSend>     _surround_send;
 	std::shared_ptr<SurroundReturn>   _surround_return;

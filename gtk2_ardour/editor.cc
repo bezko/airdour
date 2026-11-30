@@ -212,9 +212,6 @@ static const gchar *_timefx_opt_strings[] = {
 	N_("Unpitched solo percussion"),
 	N_("Resample without preserving pitch"),
 	N_("Any"), // StaffPad
-#ifdef HAVE_SOUNDTOUCH
-	N_("Vocal"),
-#endif
 	0
 };
 

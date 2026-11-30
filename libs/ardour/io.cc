@@ -1040,57 +1040,6 @@ IO::prepare_for_reset (XMLNode& node, const std::string& name)
 	}
 }
 
-
-
-int
-IO::set_ports (const string& str)
-{
-	vector<string> ports;
-	int n;
-	uint32_t nports;
-
-	if ((nports = count (str.begin(), str.end(), '{')) == 0) {
-		return 0;
-	}
-
-	{
-		BLOCK_PROCESS_CALLBACK ();
-
-		// FIXME: audio-only
-		if (ensure_ports (ChanCount(DataType::AUDIO, nports), true)) {
-			return -1;
-		}
-	}
-
-	string::size_type start  = 0;
-	string::size_type end    = 0;
-	string::size_type ostart = 0;
-	for (int i = 0; (start = str.find_first_of ('{', ostart)) != string::npos; ++i) {
-		start += 1;
-
-		if ((end = str.find_first_of ('}', start)) == string::npos) {
-			error << string_compose(_("IO: badly formed string in XML node for inputs \"%1\""), str) << endmsg;
-			return -1;
-		}
-
-		if ((n = parse_io_string (str.substr (start, end - start), ports)) < 0) {
-			error << string_compose(_("bad input string in XML node \"%1\""), str) << endmsg;
-
-			return -1;
-
-		} else if (n > 0) {
-
-			for (int x = 0; x < n; ++x) {
-				connect (nth (i), ports[x]);
-			}
-		}
-
-		ostart = end+1;
-	}
-
-	return 0;
-}
-
 int
 IO::parse_io_string (const string& str, vector<string>& ports)
 {
@@ -1258,32 +1207,6 @@ IO::latency () const
 	                                               ((_direction == Output) ? "PLAYBACK" : "CAPTURE")));
 	return max_latency;
 }
-
-#if 0 // not used, but may some day be handy for debugging
-samplecnt_t
-IO::public_latency () const
-{
-	samplecnt_t max_latency = 0;
-
-	/* io lock not taken - must be protected by other means */
-
-	for (PortSet::const_iterator i = _ports.begin(); i != _ports.end(); ++i) {
-		samplecnt_t latency;
-		if ((latency = i->public_latency_range (_direction == Output).max) > max_latency) {
-			DEBUG_TRACE (DEBUG::LatencyIO, string_compose ("port %1 has %2 latency of %3 - use\n",
-			                                               name(),
-			                                               ((_direction == Output) ? "PLAYBACK" : "CAPTURE"),
-			                                               latency));
-			max_latency = latency;
-		}
-	}
-
-	DEBUG_TRACE (DEBUG::LatencyIO, string_compose ("%1: max %4 public latency from %2 ports = %3\n",
-	                                               name(), _ports.num_ports(), max_latency,
-	                                               ((_direction == Output) ? "PLAYBACK" : "CAPTURE")));
-	return max_latency;
-}
-#endif
 
 samplecnt_t
 IO::connected_latency (bool for_playback) const
