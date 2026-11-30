@@ -52,7 +52,6 @@ libpbd_sources = [
     'malign.cc',
     'md5.cc',
     'microseconds.cc',
-    'mountpoint.cc',
     'mutex.cc',
     'openuri.cc',
     'pathexpand.cc',
@@ -115,10 +114,6 @@ def configure(conf):
                 msg="Checking for function 'posix_memalign' in stdlib.h",
                 fragment = "#define _XOPEN_SOURCE 600\n #include <stdlib.h>\n int main(void) { return posix_memalign (0, 64, 1); }\n",
                 define_name='HAVE_POSIX_MEMALIGN', execute = False, mandatory=False)
-    conf.check_cc(
-            msg="Checking for function 'getmntent' in mntent.h",
-            fragment = "#include <mntent.h>\n int main(void) { return (int)getmntent(0); }\n",
-            define_name='HAVE_GETMNTENT', execute = False, mandatory=False)
     conf.check_cc(
             msg="Checking for function 'localtime_r' in time.h",
             fragment = "#include <time.h>\n int main(void) { return NULL == localtime_r(NULL, NULL); }\n",

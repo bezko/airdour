@@ -36,26 +36,6 @@
 
 namespace ARDOUR {
 
-struct WinMMEMIDIPacket {
-
-#if 0
-	WinMMEMIDIPacket (const WinMMEMIDIPacket& other)
-	    : timeStamp (other.timeStamp)
-	    , length (other.length)
-	{
-		if (length > 0) {
-			memcpy (data, other.data, length);
-		}
-	}
-#endif
-
-	// MIDITimeStamp timeStamp;
-	uint16_t length;
-	uint8_t data[MaxWinMidiEventSize];
-};
-
-typedef std::vector<std::shared_ptr<WinMMEMIDIPacket> > WinMMEMIDIQueue;
-
 class WinMMEMidiIO {
 public:
 	WinMMEMidiIO ();

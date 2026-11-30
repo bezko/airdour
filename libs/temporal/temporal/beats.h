@@ -37,28 +37,6 @@
 #include "temporal/visibility.h"
 #include "temporal/types.h"
 
-namespace ARDOUR {
-class Variant; /* Can stay since LV2 has no way to exchange beats as anything except double */
-/* these all need fixing to not use ::to_double() */
-class Track;
-class MidiStretch;
-class MidiModel;
-class AutomationList;
-class MidiSource;
-class MidiRegion;
-class Quantize;
-}
-
-namespace Evoral {
-template<typename T> class Sequence;
-}
-
-/* XXX hack friends for ::do_double() access ... remove */
-
-class QuantizeDialog;
-class NoteDrag;
-class NoteCreateDrag;
-
 namespace Temporal {
 
 /** Musical time in beats. */
@@ -262,13 +240,8 @@ class DoubleableBeats : public Beats
 
 
 /*
-  TIL, several horrible hours later, that sometimes the compiler looks in the
-  namespace of a type (Temporal::Beats in this case) for an operator, and
-  does *NOT* look in the global namespace.
-
-  C++ is proof that hell exists and we are living in it.  In any case, move
-  these to the global namespace and PBD::Property's loopy
-  virtual-method-in-a-template will bite you.
+  ADL looks in Temporal:: for these operators and does not look in the global namespace.
+  Do not move them to the global namespace: PBD::Property's template virtuals will break.
 */
 
 LIBTEMPORAL_API std::ostream& operator<<(std::ostream& ostream, const Temporal::Beats& t);

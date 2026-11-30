@@ -36,11 +36,7 @@ namespace Evoral {
  * Currently a note is defined as (on event, length, off event).
  */
 template<typename Time>
-#if !defined WAF_BUILD && defined COMPILER_MSVC
-class LIBEVORAL_LOCAL Note {
-#else
 class LIBEVORAL_TEMPLATE_API Note {
-#endif
 public:
 	Note(uint8_t chan=0, Time time=Time(), Time len=Time(), uint8_t note=0, uint8_t vel=0x40);
 	Note(const Note<Time>& copy);
@@ -124,10 +120,6 @@ template<typename Time>
 }
 
 } // namespace Evoral
-
-#if !defined WAF_BUILD && defined COMPILER_MSVC
-#include "../src/Note.impl"
-#endif
 
 #endif // EVORAL_NOTE_HPP
 

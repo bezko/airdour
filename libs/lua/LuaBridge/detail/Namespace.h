@@ -706,45 +706,6 @@ private:
     }
 
     //--------------------------------------------------------------------------
-#if 0 // unused
-    /**
-      Add or replace a static property member.
-
-      If the set function is null, the property is read-only.
-    */
-    template <class U>
-    Class <T>& addStaticProperty (char const* name, U (*get)(), void (*set)(U) = 0)
-    {
-      typedef U (*get_t)();
-      typedef void (*set_t)(U);
-
-      assert (lua_istable (L, -1));
-
-      rawgetfield (L, -1, "__propget");
-      assert (lua_istable (L, -1));
-      new (lua_newuserdata (L, sizeof (get))) get_t (get);
-      lua_pushcclosure (L, &CFunc::Call <U (*) (void)>::f, 1);
-      rawsetfield (L, -2, name);
-      lua_pop (L, 1);
-
-      rawgetfield (L, -1, "__propset");
-      assert (lua_istable (L, -1));
-      if (set != 0)
-      {
-        new (lua_newuserdata (L, sizeof (set))) set_t (set);
-        lua_pushcclosure (L, &CFunc::Call <void (*) (U)>::f, 1);
-      }
-      else
-      {
-        lua_pushstring (L, name);
-        lua_pushcclosure (L, &CFunc::readOnlyError, 1);
-      }
-      rawsetfield (L, -2, name);
-      lua_pop (L, 1);
-
-      return *this;
-    }
-#endif
 
     /**
       Add or replace a Metatable Metamethod calling a lua_CFunction.
@@ -890,25 +851,6 @@ private:
       return *this;
     }
 
-#if 0 // unused
-    // read-only
-    template <class TG>
-    Class <T>& addProperty (char const* name, TG (T::* get) () const)
-    {
-      // Add to __propget in class and const tables.
-      rawgetfield (L, -2, "__propget");
-      rawgetfield (L, -4, "__propget");
-      typedef TG (T::*get_t) () const;
-      new (lua_newuserdata (L, sizeof (get_t))) get_t (get);
-      lua_pushcclosure (L, &CFunc::CallConstMember <get_t>::f, 1);
-      lua_pushvalue (L, -1);
-      rawsetfield (L, -4, name);
-      rawsetfield (L, -2, name);
-      lua_pop (L, 2);
-
-      return *this;
-    }
-#endif
 
     //--------------------------------------------------------------------------
     /**
@@ -952,25 +894,6 @@ private:
       return *this;
     }
 
-#if 0 // unused
-    // read-only
-    template <class TG, class TS>
-    Class <T>& addProperty (char const* name, TG (*get) (T const*))
-    {
-      // Add to __propget in class and const tables.
-      rawgetfield (L, -2, "__propget");
-      rawgetfield (L, -4, "__propget");
-      typedef TG (*get_t) (T const*);
-      new (lua_newuserdata (L, sizeof (get_t))) get_t (get);
-      lua_pushcclosure (L, &CFunc::Call <get_t>::f, 1);
-      lua_pushvalue (L, -1);
-      rawsetfield (L, -4, name);
-      rawsetfield (L, -2, name);
-      lua_pop (L, 2);
-
-      return *this;
-    }
-#endif
     //--------------------------------------------------------------------------
     /**
         Add or replace a member function.
@@ -1831,45 +1754,6 @@ public:
     return *this;
   }
 
-  //----------------------------------------------------------------------------
-  /**
-      Add or replace a property.
-
-      If the set function is omitted or null, the property is read-only.
-  */
-#if 0 // unused
-  template <class TG, class TS>
-  Namespace& addProperty (char const* name, TG (*get) (), void (*set)(TS) = 0)
-  {
-    assert (lua_istable (L, -1));
-
-    rawgetfield (L, -1, "__propget");
-    assert (lua_istable (L, -1));
-    typedef TG (*get_t) ();
-    new (lua_newuserdata (L, sizeof (get_t))) get_t (get);
-    lua_pushcclosure (L, &CFunc::Call <TG (*) (void)>::f, 1);
-    rawsetfield (L, -2, name);
-    lua_pop (L, 1);
-
-    rawgetfield (L, -1, "__propset");
-    assert (lua_istable (L, -1));
-    if (set != 0)
-    {
-      typedef void (*set_t) (TS);
-      new (lua_newuserdata (L, sizeof (set_t))) set_t (set);
-      lua_pushcclosure (L, &CFunc::Call <void (*) (TS)>::f, 1);
-    }
-    else
-    {
-      lua_pushstring (L, name);
-      lua_pushcclosure (L, &CFunc::readOnlyError, 1);
-    }
-    rawsetfield (L, -2, name);
-    lua_pop (L, 1);
-
-    return *this;
-  }
-#endif
 
   //----------------------------------------------------------------------------
   /**

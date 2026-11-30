@@ -394,7 +394,6 @@ hard_link (const std::string& existing_file, const std::string& new_path)
 	 * (mingw/gcc-4.9 does) */
 	return false;
 # else
-	/* see also ntfs_link -- msvc only pbd extension */
 	return CreateHardLinkA (new_path.c_str(), existing_file.c_str(), NULL);
 # endif
 #else

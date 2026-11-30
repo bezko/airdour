@@ -101,6 +101,3 @@ endmsg (std::ostream &ostr)
 	return ostr;
 }
 
-
-extern "C" { LIBPBD_API void pbd_c_error (const char *); }
-

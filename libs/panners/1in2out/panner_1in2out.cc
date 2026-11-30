@@ -100,12 +100,7 @@ Panner1in2out::~Panner1in2out ()
 void
 Panner1in2out::update ()
 {
-#if 0
-	float const pan_law_attenuation = -3.0f;
-	float const scale               = 2.0f - 4.0f * powf (10.0f, pan_law_attenuation / 20.0f);
-#else
 	float const scale               = -0.831783138f;
-#endif
 
 	float const panR = _pannable->pan_azimuth_control->get_value ();
 	float const panL = 1 - panR;
@@ -190,7 +185,6 @@ Panner1in2out::distribute_one (AudioBuffer& srcbuf, BufferSet& obufs, gain_t gai
 
 				mix_buffers_with_gain (dst, src, nframes, pan);
 
-				/* XXX it would be nice to mark that we wrote into the buffer */
 			}
 
 		} else {
@@ -198,7 +192,6 @@ Panner1in2out::distribute_one (AudioBuffer& srcbuf, BufferSet& obufs, gain_t gai
 
 			mix_buffers_no_gain (dst, src, nframes);
 
-			/* XXX it would be nice to mark that we wrote into the buffer */
 		}
 	}
 
@@ -228,7 +221,6 @@ Panner1in2out::distribute_one (AudioBuffer& srcbuf, BufferSet& obufs, gain_t gai
 
 		mix_buffers_with_gain (dst + n, src + n, nframes - n, pan);
 
-		/* XXX it would be nice to mark the buffer as written to */
 
 	} else {
 		right        = desired_right;
@@ -240,7 +232,6 @@ Panner1in2out::distribute_one (AudioBuffer& srcbuf, BufferSet& obufs, gain_t gai
 
 				mix_buffers_with_gain (dst, src, nframes, pan);
 
-				/* XXX it would be nice to mark the buffer as written to */
 			}
 
 		} else {
@@ -248,7 +239,6 @@ Panner1in2out::distribute_one (AudioBuffer& srcbuf, BufferSet& obufs, gain_t gai
 
 			mix_buffers_no_gain (dst, src, nframes);
 
-			/* XXX it would be nice to mark the buffer as written to */
 		}
 	}
 }
@@ -277,12 +267,7 @@ Panner1in2out::distribute_one_automated (AudioBuffer& srcbuf, BufferSet& obufs,
 	   each buffer (output)
 	*/
 
-#if 0
-	const float pan_law_attenuation = -3.0f;
-	const float scale               = 2.0f - 4.0f * powf (10.0f, pan_law_attenuation / 20.0f);
-#else
 	float const scale               = -0.831783138f;
-#endif
 
 	for (pframes_t n = 0; n < nframes; ++n) {
 		float       panR = position[n];
@@ -308,7 +293,6 @@ Panner1in2out::distribute_one_automated (AudioBuffer& srcbuf, BufferSet& obufs,
 		dst[n] += src[n] * pbuf[n];
 	}
 
-	/* XXX it would be nice to mark the buffer as written to */
 
 	/* RIGHT OUTPUT */
 
@@ -319,7 +303,6 @@ Panner1in2out::distribute_one_automated (AudioBuffer& srcbuf, BufferSet& obufs,
 		dst[n] += src[n] * pbuf[n];
 	}
 
-	/* XXX it would be nice to mark the buffer as written to */
 }
 
 Panner*

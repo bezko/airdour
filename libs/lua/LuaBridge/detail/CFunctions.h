@@ -1238,10 +1238,6 @@ struct CFunc
     lua_pushvalue (L, -1);
     lua_pushnil (L);
     while (lua_next (L, -2)) {
-#if 0
-      lua_pushvalue (L, -2);
-      lua_pop (L, 1);
-#endif
       // lua_gettop is used because Userdata::getClass() doesn't handle negative stack indexes.
       T const value = Stack<T>::get (L, lua_gettop (L));
       t->push_back (value);
@@ -1328,15 +1324,6 @@ struct CFunc
   static int listToTableHelper (lua_State *L, C const* const t)
   {
     if (!t) { return luaL_error (L, "invalid pointer to std::list<>/std::vector"); }
-#if 0 // direct lua api
-    lua_createtable(L, t->size(), 0);
-    int newTable = lua_gettop(L);
-    int index = 1;
-    for (typename C::const_iterator iter = t->begin(); iter != t->end(); ++iter, ++index) {
-      Stack<T>::push(L, (*iter));
-      lua_rawseti (L, newTable, index);
-    }
-#else // luabridge way
     LuaRef v (L);
     v = newTable (L);
     int index = 1;
@@ -1344,7 +1331,6 @@ struct CFunc
       v[index] = (*iter);
     }
     v.push(L);
-#endif
     return 1;
   }
 
