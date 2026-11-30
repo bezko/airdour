@@ -39,9 +39,8 @@ was captured from the running application.
 14. [Preferences](#14-preferences)
 15. [Keyboard shortcuts](#15-keyboard-shortcuts)
 16. [Command line and smoke checks](#16-command-line-and-smoke-checks)
-17. [AI control over MCP](#17-ai-control-over-mcp)
-18. [Troubleshooting and known limits](#18-troubleshooting-and-known-limits)
-19. [Where Airdour keeps its files](#19-where-airdour-keeps-its-files)
+17. [Troubleshooting and known limits](#17-troubleshooting-and-known-limits)
+18. [Where Airdour keeps its files](#18-where-airdour-keeps-its-files)
 
 ---
 
@@ -703,32 +702,7 @@ working-set memory, and prints one `PERF` line per window.
 
 ---
 
-## 17. AI control over MCP
-
-Airdour runs a Model Context Protocol server at `http://127.0.0.1:4820/mcp`, so an AI
-assistant can drive the DAW over JSON-RPC without a plug-in or script host.
-
-Supported method groups:
-
-| Group | Methods |
-| --- | --- |
-| Transport | `transport/play`, `transport/stop`, `transport/locate`, `transport/loop_toggle`, `transport/set_record_enable` |
-| Tracks | `tracks/list`, `tracks/add`, `buses/add`, `track/set_fader`, `track/set_pan`, `track/set_mute`, `track/set_solo` |
-| Plug-ins | `plugin/list_available`, `plugin/add`, `plugin/remove`, `plugin/set_parameter`, `plugin/set_enabled` |
-| Arrangement | `markers/add`, `region/move`, `region/split`, `region/set_gain`, `region/normalize` |
-| MIDI | `midi_note/import_json`, `midi_note/get_json` |
-
-```bash
-curl -s http://127.0.0.1:4820/mcp \
-  -H 'Content-Type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"transport/play","params":{}}'
-```
-
-The server listens on loopback only.
-
----
-
-## 18. Troubleshooting and known limits
+## 17. Troubleshooting and known limits
 
 | Symptom | What to check |
 | --- | --- |
@@ -751,7 +725,7 @@ Known limits of the alpha:
 
 ---
 
-## 19. Where Airdour keeps its files
+## 18. Where Airdour keeps its files
 
 | Path | Contents |
 | --- | --- |
