@@ -71,7 +71,9 @@ try {
 
     $fmtArgs = @()
     if ($Fix) { $fmtArgs += "-i" } else { $fmtArgs += @("--dry-run", "--Werror") }
-    $fmtArgs += ($lines | ForEach-Object { "--lines=$_" }) + @($file)
+    # A one-item pipeline is a string, and string + @($file) glues the path onto --lines.
+    $fmtArgs += @($lines | ForEach-Object { "--lines=$_" })
+    $fmtArgs += $file
     & $ClangFormat @fmtArgs
     if (-not $Fix -and $LASTEXITCODE -ne 0) { $failed += $file }
   }
