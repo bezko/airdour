@@ -169,7 +169,7 @@ CrossThreadChannel::poll_for_request()
 		FD_ZERO(&rfds);
 		FD_SET(receive_socket, &rfds);
 		if ((select(receive_socket+1, &rfds, NULL, NULL, NULL)) < 0) {
-			if (errno == EINTR) {
+			if (WSAGetLastError () == WSAEINTR) {
 				continue;
 			}
 			break;
