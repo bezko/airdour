@@ -6,8 +6,8 @@
 #
 # Only changed lines are checked, so legacy formatting in untouched code never
 # blocks a PR. A bare clang-format run over a whole legacy file would flag
-# everything. Exits 0 when clang-format is unavailable (local machines without
-# LLVM); CI installs it.
+# everything. A local run without clang-format exits 0. GitHub Actions fails
+# closed so a missing formatter cannot pass the job.
 
 param(
   [string]$BaseRef = "",
@@ -34,6 +34,9 @@ try {
     if ($vs) { $ClangFormat = $vs.FullName }
   }
   if (-not $ClangFormat) {
+    if ($env:GITHUB_ACTIONS -eq "true") {
+      throw "clang-format not found."
+    }
     Write-Warning "clang-format not found; skipping format check."
     exit 0
   }
