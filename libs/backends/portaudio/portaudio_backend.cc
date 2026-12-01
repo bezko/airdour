@@ -636,8 +636,7 @@ PortAudioBackend::_start (bool for_latency_measurement)
 
 	if (_midi_driver_option == winmme_driver_name) {
 		_midiio->set_enabled(true);
-		//_midiio->set_port_changed_callback(midi_port_change, this);
-		_midiio->start(); // triggers port discovery, callback coremidi_rediscover()
+		_midiio->start();
 	}
 
 	_cycle_timer.set_samplerate(_samplerate);

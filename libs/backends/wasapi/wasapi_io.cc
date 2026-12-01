@@ -11,7 +11,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <vector>
@@ -658,10 +657,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 			_playback_channels = excl_fmt->nChannels;
 			_mix_is_float = format_is_float (excl_fmt);
 			_mix_bits = format_bits (excl_fmt);
-		} else if (FAILED (fmt_hr) && fmt_hr != AUDCLNT_E_UNSUPPORTED_FORMAT) {
-			std::fprintf (stderr, "wasapi: exclusive IsFormatSupported hr=0x%lx — shared fallback\n",
-				      (unsigned long)fmt_hr);
-			std::fflush (stderr);
 		}
 
 		if (fmt_hr == S_OK || fmt_hr == S_FALSE) {
@@ -685,10 +680,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 				_exclusive_active = true;
 				period = excl_period;
 			} else {
-				std::fprintf (stderr,
-					      "wasapi: exclusive Initialize failed hr=0x%lx — recreating for shared\n",
-					      (unsigned long)hr);
-				std::fflush (stderr);
 				/* Failed Initialize kills the client — reopen for shared. */
 				_com->render_client->Release ();
 				_com->render_client = 0;
@@ -722,10 +713,8 @@ WasapiIO::open (const std::string& output_name_or_id,
 						if (dp) {
 							_default_period_frames = dp;
 						}
-						fundamental = fund;
 						min_period_f = mn;
 						max_period_f = mx;
-						default_period = dp;
 					}
 				}
 			}
@@ -736,15 +725,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 	}
 
 	if (!opened) {
-		std::fprintf (stderr,
-			      "wasapi: shared engine fund=%u min=%u def=%u max=%u req=%u\n",
-			      (unsigned)fundamental,
-			      (unsigned)(min_period_f ? min_period_f : _min_period_frames),
-			      (unsigned)_default_period_frames,
-			      (unsigned)max_period_f,
-			      (unsigned)frames_per_period);
-		std::fflush (stderr);
-
 		if (ac3) {
 			for (size_t i = 0; i < try_periods.size (); ++i) {
 				period = try_periods[i];
@@ -794,14 +774,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 				CoTaskMemFree (cur_fmt);
 			}
 		}
-		std::fprintf (stderr,
-			      "wasapi: opened shared period=%u (%.2f ms @ %.0f Hz)\n",
-			      (unsigned)period,
-			      (_sample_rate > 0.f)
-				      ? (1000.0 * (double)period / (double)_sample_rate)
-				      : 0.0,
-			      (double)_sample_rate);
-		std::fflush (stderr);
 	}
 
 	if (ac3) {
@@ -825,15 +797,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 	 * differ from the duration passed to Initialize. */
 	if (_exclusive_active) {
 		_period_frames = _com->render_buffer_frames;
-		std::fprintf (stderr,
-			      "wasapi: opened exclusive period=%u (requested %u, %.2f ms @ %.0f Hz)\n",
-			      (unsigned)_period_frames,
-			      (unsigned)period,
-			      (_sample_rate > 0.f)
-				      ? (1000.0 * (double)_period_frames / (double)_sample_rate)
-				      : 0.0,
-			      (double)_sample_rate);
-		std::fflush (stderr);
 	}
 
 	hr = _com->render_client->GetService (__uuidof (IAudioRenderClient), (void**)&_com->render);
@@ -864,10 +827,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 			const UINT32 ren_sr = _com->render_mix->nSamplesPerSec;
 			if (cap_sr != ren_sr) {
 				_capture_rate_mismatch = true;
-				std::fprintf (stderr,
-					      "wasapi: capture mix rate %u != render %u — enabling cubic resample\n",
-					      (unsigned)cap_sr, (unsigned)ren_sr);
-				std::fflush (stderr);
 			}
 			_capture_sample_rate = (float)cap_sr;
 			uint32_t cap_period = _period_frames;

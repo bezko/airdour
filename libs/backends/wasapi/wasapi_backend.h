@@ -167,7 +167,7 @@ public:
 	std::vector<DeviceStatus> enumerate_midi_devices () const;
 	int                       set_midi_device_enabled (std::string const, bool);
 	bool                      midi_device_enabled (std::string const) const;
-	bool                      can_set_systemic_midi_latencies () const { return true; }
+	bool                      can_set_systemic_midi_latencies () const { return false; }
 
 protected:
 	int _start (bool for_latency_measurement);
