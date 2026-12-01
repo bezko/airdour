@@ -54,9 +54,11 @@ PBD::max_mmcss_threads_per_process ()
 	if (ERROR_SUCCESS == RegOpenKeyExA (HKEY_LOCAL_MACHINE, "Software\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", 0, KEY_READ, &hKey)) {
 		if (ERROR_SUCCESS == RegQueryValueExA (hKey, "MaxThreadsPerProcess", 0, &dwType, (LPBYTE)&rv, &dwSize)) {
 			if (dwType == REG_DWORD && dwSize == 4) {
+				RegCloseKey (hKey);
 				return rv;
 			}
 		}
+		RegCloseKey (hKey);
 	}
 	return 32;
 #else
