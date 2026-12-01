@@ -291,25 +291,25 @@ layout: null
 
     <section class="band download" id="download">
       <div class="section-head">
-        <p class="kicker">Release · v0.1.0-test · pre-release</p>
-        <h2>Grab the shell. Build the engine when you want sound.</h2>
-        <p>GitHub Actions publishes a UI-only shell: enough to open the window, not enough to run a session. WASAPI, ACE plugins, and export come from a full engine build on Windows.</p>
+        <p class="kicker">Release</p>
+        <h2>The tagged Windows build.</h2>
+        <p>A <code>v*</code> tag runs the Windows release workflow. It uploads the engine portable zip, the per-user NSIS setup, and the installer sources.</p>
       </div>
       <div class="downloads">
         <article>
           <p class="card-index">Portable</p>
-          <h3>airdour-v0.1.0-test-win64-shell-ui.zip</h3>
-          <p>156 KB. Unzip it and start <code>run-airdour.bat --no-engine</code>. No installer, no GTK runtime.</p>
-          <a class="btn btn-primary" href="https://github.com/bezko/airdour/releases/download/v0.1.0-test/airdour-v0.1.0-test-win64-shell-ui.zip">Download zip</a>
+          <h3>Engine zip</h3>
+          <p>Unzip and run <code>run-airdour.bat</code>. The launcher sets <code>PATH</code>, <code>ARDOUR_DLL_PATH</code>, and <code>ARDOUR_BACKEND_PATH</code>.</p>
+          <a class="btn btn-primary" href="https://github.com/bezko/airdour/releases/latest">Latest release</a>
         </article>
         <article>
           <p class="card-index">Installer</p>
-          <h3>airdour-v0.1.0-test-win64-setup-ui.exe</h3>
-          <p>243 KB. Per-user NSIS setup, no UAC prompt. Same UI-only shell, with a Start menu shortcut.</p>
-          <a class="btn btn-ghost" href="https://github.com/bezko/airdour/releases/download/v0.1.0-test/airdour-v0.1.0-test-win64-setup-ui.exe">Download setup</a>
+          <h3>NSIS setup</h3>
+          <p>Per-user install. Default folder <code>%LOCALAPPDATA%\Airdour</code>, with a Start menu shortcut.</p>
+          <a class="btn btn-ghost" href="https://github.com/bezko/airdour/releases/latest">Latest release</a>
         </article>
       </div>
-      <p class="fine download-note">Tagged 29 October 2026. The full engine zip and setup are built with <code>tools/win-native</code> and attached by hand. Build steps are in the <a href="https://github.com/bezko/airdour/blob/master/README.md#building-from-source">README</a>. Every file in the release is listed on the <a href="https://github.com/bezko/airdour/releases/tag/v0.1.0-test">v0.1.0-test</a> page.</p>
+      <p class="fine download-note">The workflow names the files from the tag (<code>airdour-*-win64-shell.zip</code>, <code>airdour-*-win64-setup.exe</code>, <code>airdour-*-win64-installer-src.zip</code>). This page does not pin a filename. Build steps are in the <a href="https://github.com/bezko/airdour/blob/master/README.md#building-from-source">README</a>.</p>
     </section>
   </main>
 
