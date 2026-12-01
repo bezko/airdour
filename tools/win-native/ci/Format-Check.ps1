@@ -6,8 +6,7 @@
 #
 # Only changed lines are checked, so legacy formatting in untouched code never
 # blocks a PR. A bare clang-format run over a whole legacy file would flag
-# everything. Exits 0 when clang-format is unavailable (local machines without
-# LLVM); CI installs it.
+# everything. Missing clang-format or a missing base ref fails the check.
 
 param(
   [string]$BaseRef = "",
@@ -34,15 +33,15 @@ try {
     if ($vs) { $ClangFormat = $vs.FullName }
   }
   if (-not $ClangFormat) {
-    Write-Warning "clang-format not found; skipping format check."
-    exit 0
+    Write-Host "clang-format not found."
+    exit 1
   }
 
   $base = if ($BaseRef) { $BaseRef } else { "HEAD~1" }
   & git rev-parse --verify --quiet "$base^{commit}" > $null 2>&1
   if ($LASTEXITCODE -ne 0) {
-    Write-Warning "Base ref '$base' not found; skipping format check."
-    exit 0
+    Write-Host "Base ref '$base' not found."
+    exit 1
   }
 
   $files = @(& git diff --name-only --diff-filter=ACMR "$base" -- win_ardour 2>$null) |
@@ -68,7 +67,10 @@ try {
 
     $fmtArgs = @()
     if ($Fix) { $fmtArgs += "-i" } else { $fmtArgs += @("--dry-run", "--Werror") }
-    $fmtArgs += ($lines | ForEach-Object { "--lines=$_" }) + @($file)
+    # A one-element pipeline is a string. string + @(file) glues the path onto
+    # --lines, clang-format reads stdin, and --dry-run exits 0.
+    $fmtArgs += @($lines | ForEach-Object { "--lines=$_" })
+    $fmtArgs += $file
     & $ClangFormat @fmtArgs
     if (-not $Fix -and $LASTEXITCODE -ne 0) { $failed += $file }
   }

@@ -15,6 +15,5 @@ cd /d "%ROOT%"
 set "PKG_CONFIG_PATH=%VCPKG%\lib\pkgconfig"
 echo PKG_CONFIG_PATH=%PKG_CONFIG_PATH%
 pkg-config --exists glib-2.0 && echo glib OK || echo glib MISSING
-rem --msvc_targets=x64: do not let a pre-seeded Developer Prompt pick arm64/x86 first.
-python waf configure -o "%WAF_OUT%" --optimize --dist-target=msvc --windows-only --cxx17 --msvc_targets=x64 --prefix="%WAF_OUT%\prefix" --program-name=Airdour
+python waf configure -o "%WAF_OUT%" --optimize --dist-target=msvc --windows-only --cxx17 --prefix="%WAF_OUT%\prefix" --program-name=Airdour
 exit /b %ERRORLEVEL%
