@@ -37,6 +37,20 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Use VS LLVM clang-format
+        shell: pwsh
+        run: |
+          $bins = @(
+            "${env:ProgramFiles}\Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin",
+            "${env:ProgramFiles}\Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\bin"
+          )
+          $bin = $bins | Where-Object { Test-Path (Join-Path $_ "clang-format.exe") } | Select-Object -First 1
+          if (-not $bin) {
+            throw "clang-format.exe not found in VS LLVM ($($bins -join '; '))"
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
+          & (Join-Path $bin "clang-format.exe") --version
+
       - name: Check formatting
         shell: pwsh
         run: |
