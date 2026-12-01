@@ -32,9 +32,7 @@ $instSrc = Join-Path $OutDir "installer-src-stage"
 if (Test-Path $instSrc) { Remove-Item -Recurse -Force $instSrc }
 New-Item -ItemType Directory -Force -Path $instSrc | Out-Null
 Copy-Item (Join-Path $RepoRoot "tools\win-native\installer\airdour.nsi") $instSrc -Force
-Copy-Item (Join-Path $RepoRoot "tools\win-native\installer\airdour.iss") $instSrc -Force
 Copy-Item (Join-Path $RepoRoot "tools\win-native\ci\Package-WinShell-Nsis.ps1") $instSrc -Force
-Copy-Item (Join-Path $RepoRoot "tools\win-native\ci\Package-WinShell-Installer.ps1") $instSrc -Force
 Copy-Item (Join-Path $RepoRoot "tools\win-native\ci\Package-WinShell-Portable.ps1") $instSrc -Force
 $instReadme = @"
 Airdour Windows installer sources
@@ -44,8 +42,7 @@ Version: $Version
 Git: $GitRef @ $GitSha
 
 The release installer is NSIS (open source). airdour.nsi + Package-WinShell-Nsis.ps1
-compile a per-user setup.exe from a portable shell stage. airdour.iss is the
-optional Inno Setup script.
+compile a per-user setup.exe from a portable shell stage.
 
 GitHub Actions release (windows-2022)
 ------------------------------------

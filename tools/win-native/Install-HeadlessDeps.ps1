@@ -4,7 +4,6 @@
   Bootstrap vcpkg (if needed) and install tools/win-native/vcpkg.json for x64-windows.
 
 .NOTES
-  Does NOT enable cxx-glib-modern-incompatible (wrong glibmm/sigc++ generation).
   Prefer a short vcpkg root (default C:\vcpkg) to avoid Meson path-length issues.
 #>
 [CmdletBinding()]
