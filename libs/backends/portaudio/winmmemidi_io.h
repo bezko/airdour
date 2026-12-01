@@ -68,16 +68,8 @@ public:
 
 	MidiDeviceInfo* get_device_info (const std::string& name);
 
-	std::string port_id (uint32_t, bool input);
-	std::string port_name (uint32_t, bool input);
-
 	void set_enabled (bool yn = true) { m_enabled = yn; }
 	bool enabled (void) const { return m_active && m_enabled; }
-
-	void set_port_changed_callback (void (changed_callback (void*)), void *arg) {
-		m_changed_callback = changed_callback;
-		m_changed_arg = arg;
-	}
 
 private: // Methods
 
@@ -108,9 +100,6 @@ private: // Data
 	bool              m_active;
 	bool              m_enabled;
 	bool              m_run;
-
-	void (* m_changed_callback) (void*);
-	void  * m_changed_arg;
 
 	// protects access to m_inputs and m_outputs
 	pthread_mutex_t m_device_lock;
