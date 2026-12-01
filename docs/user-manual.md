@@ -50,7 +50,7 @@ Airdour is distributed in two forms:
 
 | Package | How to use it |
 | --- | --- |
-| **Installer** — `airdour-0.1.0-alpha-win64-setup.exe` | Run it. It installs to `%LOCALAPPDATA%\Programs\Airdour` (or `Program Files` if elevated), adds Start Menu shortcuts and registers an uninstaller. |
+| **Installer** — `airdour-0.1.0-alpha-win64-setup.exe` | Run it. It installs for the current user to `%LOCALAPPDATA%\Airdour`, adds a Start menu shortcut, and registers an uninstaller. |
 | **Portable ZIP** — `airdour-0.1.0-alpha-win64-shell.zip` | Unzip anywhere and run `run-airdour.bat`. Nothing is written outside your user profile. |
 
 Both contain the same engine, plug-ins, panners and launcher. The launcher

@@ -46,13 +46,6 @@
     }
   ],
   "features": {
-    "cxx-glib-modern-incompatible": {
-      "description": "Stock vcpkg glibmm (2.68+/2.90) + libsigcpp 3.x — incompatible with Ardour. Prefer overlay ports libsigcpp2 + glibmm24 instead.",
-      "dependencies": [
-        "glibmm",
-        "libsigcpp"
-      ]
-    },
     "gtk-libs": {
       "description": "Optional MSVC Cairo for the Win32 shell wave blit. Not product chrome — Airdour UI stays Win32+D2D.",
       "dependencies": [
