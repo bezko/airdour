@@ -470,12 +470,19 @@ _WINDOWS_ONLY_EXCLUDE = set([
         'share/us2400',
         'share/osc',
         'share/media',
+        # Factory data the shell does not read. libardour skips a missing
+        # directory. WAV export is inline XML in win_ardour/engine_host.cc.
+        'share/export',
+        'share/patchfiles',
+        'share/plugin_metadata',
+        'share/scripts',
         # Not release targets. session_utils always links libsuil, which this graph does not build.
         'luasession',
         'session_utils',
         # a-exp links Cairo unconditionally, so the Windows-only graph skips it.
-        # a-comp and a-eq draw with Cairo only under LV2_EXTENDED, which
-        # AIRDOUR_WINDOWS_ONLY clears; a-delay, a-limiter, and a-gate have no Cairo.
+        # a-comp and a-eq draw with Cairo only under LV2_EXTENDED. AIRDOUR_WINDOWS_ONLY
+        # does not clear that define; a-comp.c and a-eq.c #undef it locally.
+        # a-delay, a-limiter, and a-gate have no Cairo.
         'libs/plugins/a-exp.lv2',
 ])
 
@@ -1689,7 +1696,6 @@ def build(bld):
     if not bld.is_defined('USE_EXTERNAL_LIBS'):
         bld.path.find_dir ('libs/libltc/ltc')
     bld.path.find_dir ('libs/evoral/evoral')
-    bld.path.find_dir ('libs/surfaces/control_protocol/control_protocol')
     bld.path.find_dir ('libs/temporal/temporal')
     bld.path.find_dir ('libs/gtkmm2ext/gtkmm2ext')
     bld.path.find_dir ('libs/ardour/ardour')
