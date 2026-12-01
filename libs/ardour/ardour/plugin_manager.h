@@ -114,7 +114,7 @@ public:
 	bool rescan_plugin (ARDOUR::PluginType, std::string const&, size_t num = 0, size_t den = 1);
 	void rescan_faulty ();
 
-	/* always return LXVST for any VST subtype */
+	/* Shared tag id for VST2 subtypes (LXVST, or Windows_VST on Windows without LXVST). */
 	static PluginType to_generic_vst (const PluginType);
 
 	/* format plugin type to human readable name
