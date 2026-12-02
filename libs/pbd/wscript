@@ -132,14 +132,12 @@ def configure(conf):
     conf.write_config_header('libpbd-config.h', remove=False)
 
 def build(bld):
-    # GTK-only helpers. TextReceiver is compiled into the unit-test
-    # binary instead, so run-tests still links.
+    # Downloader and short_path are only used by gtk2_ardour.
     sources = list(libpbd_sources)
     if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
         sources = [s for s in sources if s not in (
                 'downloader.cc',
                 'shortpath.cc',
-                'textreceiver.cc',
                 )]
 
     if not autowaf.is_child():  # Building standalone, install dev stuff
@@ -222,9 +220,6 @@ def build(bld):
         testobj.use          = 'libpbd'
         testobj.name         = 'libpbd-tests'
         testobj.defines      = [ 'PACKAGE="' + I18N_PACKAGE + '"' ]
-        if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
-            testobj.source += ['textreceiver.cc']
-            testobj.defines += ['PBD_TEXTRECEIVER_STATIC']
         if sys.platform != 'darwin' and bld.env['build_target'] != 'mingw' and  bld.env['build_target'] != 'msvc':
             testobj.lib      = ['rt', 'dl']
         testobj.install_path = ''
