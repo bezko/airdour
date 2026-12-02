@@ -684,7 +684,10 @@ ARDOUR::init (bool try_optimization, const char* localedir, bool with_gui)
 #ifdef HAVE_LRDF
 	lrdf_init ();
 #endif
+#ifndef AIRDOUR_WINDOWS_ONLY
+	/* sfdb tag store; only the GTK soundfile browser reads it. */
 	Library = new AudioLibrary;
+#endif
 
 	BootMessage (_("Loading configuration"));
 
@@ -853,7 +856,9 @@ ARDOUR::cleanup ()
 	ARDOUR::AudioEngine::destroy ();
 	ARDOUR::TransportMasterManager::destroy ();
 
+#ifndef AIRDOUR_WINDOWS_ONLY
 	delete Library;
+#endif
 #ifdef HAVE_LRDF
 	lrdf_cleanup ();
 #endif

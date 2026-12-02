@@ -383,6 +383,24 @@ def build(bld):
 
     # operate on copy to avoid adding sources twice
     sources = list(libardour_sources)
+    if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
+        # GTK dialogs, the OSC surface, or the rhythm-ferret / time-fx
+        # editor tools. LTCReader stays (Lua). RBStretch/Pitch stay.
+        # Keep the sources in-tree for other targets.
+        drop = set([
+                'audio_library.cc',
+                'chord_provider.cc',
+                'ebur128_analysis.cc',
+                'element_import_handler.cc',
+                'legatize.cc',
+                'library.cc',
+                'midi_stretch.cc',
+                'onset_detector.cc',
+                'sp_stretch.cc',
+                'strum.cc',
+                'zeroconf.cc',
+                ])
+        sources = [s for s in sources if s not in drop]
 
     # Library
     if bld.is_defined ('INTERNAL_SHARED_LIBS'):
