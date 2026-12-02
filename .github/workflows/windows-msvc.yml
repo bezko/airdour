@@ -101,9 +101,5 @@ jobs:
             build-ninja-ui/**/airdour_wasapi_io.lib
             build-ninja-ui/**/airdour_win_shell.exe
             build-ninja-ui/BUILD_STATUS.txt
-            libs/backends/wasapi/**
-            win_ardour/**
-            cmake/win64/**
-            tools/win-native/**
           if-no-files-found: error
           retention-days: 14
