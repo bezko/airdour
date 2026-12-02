@@ -37,9 +37,6 @@ product:  AIRDOUR_WINDOWS_ONLY / --windows-only
 What is in this artifact
 ------------------------
 $shipped
-GREEN  cmake/win64 spine configured
-GREEN  libs/backends/wasapi sources (shared + exclusive open path)
-GREEN  tools/win-native/README.md
 
 Dependency expectations (Windows-only product)
 ----------------------------------------------
@@ -49,7 +46,7 @@ Prefer vcpkg (x64-windows) with binary caching:
   rubberband vamp-sdk lilv fftw3 aubio
   pthreads4w
 Non-UI third-party still linked: fluidsynth, zita-resampler/convolver,
-  qm-dsp, vamp-plugins, ptformat, libltc, boost (headers).
+  ptformat, libltc, boost (headers).
 Cairo is an optional shell blit (feature gtk-libs / Install-HeadlessDeps -WithGtkLibs).
 NOT linked: cairomm, pangocairo, GTK2/ytk, PortAudio (default path).
 
