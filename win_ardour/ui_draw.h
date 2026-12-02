@@ -57,12 +57,6 @@ public:
 	void pulse_glow (const D2D1_RECT_F& r, float radius_dip, ui::ColorToken c, float pulse_0_1);
 
 	/* Text */
-	void text (const wchar_t* s, ui::TextRole role, ui::ColorToken c,
-	           const D2D1_RECT_F& r,
-	           DWRITE_TEXT_ALIGNMENT align = DWRITE_TEXT_ALIGNMENT_LEADING);
-	void text_n (const wchar_t* s, UINT32 len, ui::TextRole role, ui::ColorToken c,
-	             const D2D1_RECT_F& r,
-	             DWRITE_TEXT_ALIGNMENT align = DWRITE_TEXT_ALIGNMENT_LEADING);
 	void text_vcenter (const wchar_t* s, ui::TextRole role, ui::ColorToken c,
 	                   const D2D1_RECT_F& r,
 	                   DWRITE_TEXT_ALIGNMENT align = DWRITE_TEXT_ALIGNMENT_LEADING);
