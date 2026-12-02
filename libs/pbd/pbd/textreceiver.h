@@ -23,7 +23,14 @@
 #include "pbd/libpbd_visibility.h"
 #include "receiver.h"
 
-class LIBPBD_API TextReceiver : public Receiver
+/* Windows-only libpbd omits this file; the test binary sets this. */
+#if defined(PBD_TEXTRECEIVER_STATIC)
+#define TEXTRECEIVER_API
+#else
+#define TEXTRECEIVER_API LIBPBD_API
+#endif
+
+class TEXTRECEIVER_API TextReceiver : public Receiver
 {
   public:
 	TextReceiver (const std::string &n);
@@ -34,4 +41,6 @@ class LIBPBD_API TextReceiver : public Receiver
   private:
 	std::string name;
 };
+
+#undef TEXTRECEIVER_API
 

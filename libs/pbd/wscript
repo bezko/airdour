@@ -132,6 +132,16 @@ def configure(conf):
     conf.write_config_header('libpbd-config.h', remove=False)
 
 def build(bld):
+    # GTK-only helpers. TextReceiver is compiled into the unit-test
+    # binary instead, so run-tests still links.
+    sources = list(libpbd_sources)
+    if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
+        sources = [s for s in sources if s not in (
+                'downloader.cc',
+                'shortpath.cc',
+                'textreceiver.cc',
+                )]
+
     if not autowaf.is_child():  # Building standalone, install dev stuff
         # C++ Headers
         includedir = '${INCLUDEDIR}/pbd-%s/pbd' % LIBPBD_MAJOR_VERSION
@@ -144,10 +154,10 @@ def build(bld):
 
     # Library
     if bld.is_defined ('INTERNAL_SHARED_LIBS'):
-        obj              = bld.shlib(features = 'cxx cxxshlib', source=libpbd_sources)
+        obj              = bld.shlib(features = 'cxx cxxshlib', source=sources)
         obj.defines = [ 'LIBPBD_DLL_EXPORTS=1' ]
     else:
-        obj              = bld.stlib(features = 'cxx cxxstlib', source=libpbd_sources)
+        obj              = bld.stlib(features = 'cxx cxxstlib', source=sources)
         obj.cxxflags     = [ bld.env['compiler_flags_dict']['pic'] ]
         obj.cflags       = [ bld.env['compiler_flags_dict']['pic'] ]
         obj.defines      = []
@@ -212,6 +222,9 @@ def build(bld):
         testobj.use          = 'libpbd'
         testobj.name         = 'libpbd-tests'
         testobj.defines      = [ 'PACKAGE="' + I18N_PACKAGE + '"' ]
+        if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
+            testobj.source += ['textreceiver.cc']
+            testobj.defines += ['PBD_TEXTRECEIVER_STATIC']
         if sys.platform != 'darwin' and bld.env['build_target'] != 'mingw' and  bld.env['build_target'] != 'msvc':
             testobj.lib      = ['rt', 'dl']
         testobj.install_path = ''
