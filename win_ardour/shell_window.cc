@@ -201,9 +201,7 @@ ShellWindow::ShellWindow ()
 	, _brush_meter_hot (nullptr)
 	, _brush_bg (nullptr)
 	, _fmt_brand (nullptr)
-	, _fmt_body (nullptr)
 	, _fmt_meta (nullptr)
-	, _fmt_pane (nullptr)
 	, _pulse (0.f)
 	, _engine_snap ()
 	, _menu_bar_bounds ()
@@ -277,9 +275,7 @@ ShellWindow::~ShellWindow ()
 {
 	_engine.stop ();
 	discard_device_resources ();
-	if (_fmt_pane) { _fmt_pane->Release (); _fmt_pane = nullptr; }
 	if (_fmt_meta) { _fmt_meta->Release (); _fmt_meta = nullptr; }
-	if (_fmt_body) { _fmt_body->Release (); _fmt_body = nullptr; }
 	if (_fmt_brand) { _fmt_brand->Release (); _fmt_brand = nullptr; }
 	if (_dwrite_factory) { _dwrite_factory->Release (); _dwrite_factory = nullptr; }
 	if (_d2d_factory) { _d2d_factory->Release (); _d2d_factory = nullptr; }
@@ -7651,19 +7647,12 @@ ShellWindow::init_d2d ()
 		return SUCCEEDED (h);
 	};
 
-	/* Brand hero: display face; body/pane: text face; meta: mono for meters/DSP. */
 	if (!make_fmt (L"Segoe UI Variable Display", L"Segoe UI", DWRITE_FONT_WEIGHT_BOLD, 44.f, &_fmt_brand)) {
 		return false;
 	}
 	_fmt_brand->SetTextAlignment (DWRITE_TEXT_ALIGNMENT_LEADING);
 	_fmt_brand->SetParagraphAlignment (DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	if (!make_fmt (L"Segoe UI Variable Text", L"Segoe UI", DWRITE_FONT_WEIGHT_NORMAL, 15.f, &_fmt_body)) {
-		return false;
-	}
 	if (!make_fmt (L"Cascadia Mono", L"Consolas", DWRITE_FONT_WEIGHT_MEDIUM, 12.f, &_fmt_meta)) {
-		return false;
-	}
-	if (!make_fmt (L"Segoe UI Variable Text", L"Segoe UI", DWRITE_FONT_WEIGHT_SEMI_BOLD, 12.5f, &_fmt_pane)) {
 		return false;
 	}
 	return true;
