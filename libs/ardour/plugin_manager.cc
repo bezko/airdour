@@ -298,6 +298,7 @@ PluginManager::PluginManager ()
 		windows_vst_path = vst_search_path ();
 	}
 
+#ifdef LXVST_SUPPORT
 	if ((s = getenv ("LXVST_PATH"))) {
 		lxvst_path = s;
 	} else if ((s = getenv ("LXVST_PLUGINS"))) {
@@ -310,10 +311,12 @@ PluginManager::PluginManager ()
 			"/usr/lib/vst:/usr/local/lib/vst";
 	}
 
-	/* first time setup, use 'default' path */
 	if (Config->get_plugin_path_lxvst() == X_("@default@")) {
 		Config->set_plugin_path_lxvst(get_default_lxvst_path());
 	}
+#endif
+
+	/* first time setup, use 'default' path */
 	if (Config->get_plugin_path_vst() == X_("@default@")) {
 		Config->set_plugin_path_vst(get_default_windows_vst_path());
 	}
@@ -2640,7 +2643,12 @@ PluginManager::to_generic_vst (const PluginType t)
 		case Windows_VST:
 		case LXVST:
 		case MacVST:
+#if defined(PLATFORM_WINDOWS) && !defined(LXVST_SUPPORT)
+			/* Existing tag files store VST2 as LXVST; map that on load too. */
+			return Windows_VST;
+#else
 			return LXVST;
+#endif
 		default:
 			break;
 	}

@@ -961,10 +961,10 @@ LV2Plugin::init(const void* c_plugin, samplecnt_t rate)
 
 	delete[] params;
 
+#ifdef HAVE_SUIL
 	LilvUIs* uis = lilv_plugin_get_uis(plugin);
 
 	if (lilv_uis_size(uis) > 0) {
-#ifdef HAVE_SUIL
 		const LilvUI*   this_ui      = NULL;
 		const LilvNode* this_ui_type = NULL;
 #if ! (defined(__APPLE__) || defined(PLATFORM_WINDOWS))
@@ -999,17 +999,6 @@ LV2Plugin::init(const void* c_plugin, samplecnt_t rate)
 			_impl->ui      = this_ui;
 			_impl->ui_type = this_ui_type;
 		}
-#else
-		// Look for Gtk native UI
-		LILV_FOREACH(uis, i, uis) {
-			const LilvUI* ui = lilv_uis_get(uis, i);
-			if (lilv_ui_is_a(ui, _world.ui_GtkUI)) {
-				_impl->ui      = ui;
-				_impl->ui_type = _world.ui_GtkUI;
-				break;
-			}
-		}
-#endif
 
 		// If Gtk UI is not available, try to find external UI
 		if (!_impl->ui) {
@@ -1027,6 +1016,7 @@ LV2Plugin::init(const void* c_plugin, samplecnt_t rate)
 			}
 		}
 	}
+#endif
 
 	load_supported_properties(_property_descriptors, true);
 	load_supported_properties(_ro_property_descriptors, false);
