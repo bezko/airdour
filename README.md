@@ -312,10 +312,8 @@ powershell -File tools\win-native\ci\Package-WinShell-Portable.ps1 -RepoRoot $PW
 
 ### 2. NSIS Windows Installer
 [`tools/win-native/installer/airdour.nsi`](tools/win-native/installer/airdour.nsi) is a small [NSIS](https://nsis.sourceforge.io/) script (open source). [`tools/win-native/ci/Package-WinShell-Nsis.ps1`](tools/win-native/ci/Package-WinShell-Nsis.ps1) compiles it into a 64-bit setup executable (`airdour-*-win64-setup.exe`, or `*-setup-ui.exe` for the UI-only shell). The installer copies the portable tree for the current user, adds a Start menu shortcut, and registers an uninstaller. GitHub Actions publishes that setup executable with each tagged Windows release.
-### 3. Inno Setup Windows Installer
-The script [`tools/win-native/ci/Package-WinShell-Installer.ps1`](tools/win-native/ci/Package-WinShell-Installer.ps1) and [`tools/win-native/installer/airdour.iss`](tools/win-native/installer/airdour.iss) produce a single-file, 64-bit Windows setup executable (`airdour-v*-setup.exe`) supporting desktop shortcuts and clean uninstallation.
 
-### 4. GitHub Actions CI Matrix
+### 3. GitHub Actions CI Matrix
 - [`.github/workflows/windows-msvc.yml`](.github/workflows/windows-msvc.yml): Validates MSVC builds on every pull request using `windows-2022`.
 - [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml): Triggers automated artifact generation and GitHub Release publication on git tags (`v*`).
 
@@ -356,7 +354,7 @@ airdour/
 ├── tools/
 │   └── win-native/               # Windows build scripts, vcpkg manifests, overlays, and CI
 │       ├── ci/                   # PowerShell scripts for portable zip and installer generation
-│       ├── installer/            # NSIS installer script (airdour.nsi); optional Inno .iss
+│       ├── installer/            # NSIS installer script (airdour.nsi)
 │       ├── overlays/             # vcpkg port overlays for glibmm-2.4 and sigc++-2.0
 │       └── Install-HeadlessDeps.ps1
 ├── win_ardour/                   # Hardware-accelerated Win32 + Direct2D / DirectWrite GUI

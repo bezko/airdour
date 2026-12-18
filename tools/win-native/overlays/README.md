@@ -11,8 +11,6 @@ Current stock vcpkg ports ship:
 | `glibmm` | 2.68+ / 2.90 (sigc++3) | **2.4 API** (last line ~2.66) |
 | `libsigcpp` | 3.x | **2.x** (~2.10) |
 
-Do **not** enable the manifest feature `cxx-glib-modern-incompatible` for product linking.
-
 ## Overlay ports (this tree)
 
 | Overlay port | Upstream | Provides |
