@@ -230,7 +230,8 @@ LIBPBD_API bool path_is_within (const std::string &, std::string);
  * @param p1 a file path.
  * @param p2 a file path.
  *
- * Uses g_stat to check for identical st_dev and st_ino values.
+ * POSIX compares st_dev and st_ino. Windows compares volume serial and file index,
+ * or the canonical path when the filesystem reports no file index.
  */
 LIBPBD_API bool equivalent_paths (const std::string &p1, const std::string &p2);
 

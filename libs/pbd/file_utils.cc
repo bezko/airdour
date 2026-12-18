@@ -477,15 +477,78 @@ get_suffix (const std::string & p)
 	return p.substr (period+1);
 }
 
+#ifdef PLATFORM_WINDOWS
+static bool
+windows_file_id (const string& path, DWORD& volume, ULONGLONG& index)
+{
+	wchar_t* wpath = (wchar_t*)g_utf8_to_utf16 (path.c_str(), -1, NULL, NULL, NULL);
+
+	if (wpath == NULL) {
+		return false;
+	}
+
+	HANDLE handle = CreateFileW (wpath, FILE_READ_ATTRIBUTES,
+			FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+			NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+	g_free (wpath);
+
+	if (handle == INVALID_HANDLE_VALUE) {
+		return false;
+	}
+
+	BY_HANDLE_FILE_INFORMATION info;
+	BOOL const ok = GetFileInformationByHandle (handle, &info);
+	CloseHandle (handle);
+
+	if (!ok) {
+		return false;
+	}
+
+	volume = info.dwVolumeSerialNumber;
+	index = ((ULONGLONG)info.nFileIndexHigh << 32) | (ULONGLONG)info.nFileIndexLow;
+	return true;
+}
+
+static bool
+windows_same_canonical_path (const string& a, const string& b)
+{
+	gchar* folded_a = g_utf8_casefold (canonical_path (a).c_str(), -1);
+	gchar* folded_b = g_utf8_casefold (canonical_path (b).c_str(), -1);
+	bool const same = folded_a != NULL && folded_b != NULL && strcmp (folded_a, folded_b) == 0;
+
+	g_free (folded_a);
+	g_free (folded_b);
+	return same;
+}
+#endif
+
 bool
 equivalent_paths (const std::string& a, const std::string& b)
 {
+#ifdef PLATFORM_WINDOWS
+	DWORD volume_a = 0;
+	DWORD volume_b = 0;
+	ULONGLONG index_a = 0;
+	ULONGLONG index_b = 0;
+
+	if (!windows_file_id (a, volume_a, index_a) || !windows_file_id (b, volume_b, index_b)) {
+		return false;
+	}
+
+	/* A zero index is not unique (FAT). Compare canonical paths instead. */
+	if (index_a == 0 && index_b == 0) {
+		return volume_a == volume_b && windows_same_canonical_path (a, b);
+	}
+
+	return volume_a == volume_b && index_a == index_b;
+#else
 	GStatBuf bA;
 	int const rA = g_stat (a.c_str(), &bA);
 	GStatBuf bB;
 	int const rB = g_stat (b.c_str(), &bB);
 
 	return (rA == 0 && rB == 0 && bA.st_dev == bB.st_dev && bA.st_ino == bB.st_ino);
+#endif
 }
 
 bool
