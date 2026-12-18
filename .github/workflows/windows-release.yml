@@ -150,8 +150,7 @@ jobs:
             -Mode Engine `
             -Config Release `
             -GitSha "${{ github.sha }}" `
-            -GitRef "${{ github.ref }}" `
-            -BootstrapNsis
+            -GitRef "${{ github.ref }}"
           Get-ChildItem dist -Filter "*.zip" | ForEach-Object {
             Write-Host "ZIP $($_.Name) ($([int]($_.Length/1KB)) KB)"
           }
