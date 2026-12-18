@@ -132,6 +132,14 @@ def configure(conf):
     conf.write_config_header('libpbd-config.h', remove=False)
 
 def build(bld):
+    # Downloader and short_path are only used by gtk2_ardour.
+    sources = list(libpbd_sources)
+    if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
+        sources = [s for s in sources if s not in (
+                'downloader.cc',
+                'shortpath.cc',
+                )]
+
     if not autowaf.is_child():  # Building standalone, install dev stuff
         # C++ Headers
         includedir = '${INCLUDEDIR}/pbd-%s/pbd' % LIBPBD_MAJOR_VERSION
@@ -144,10 +152,10 @@ def build(bld):
 
     # Library
     if bld.is_defined ('INTERNAL_SHARED_LIBS'):
-        obj              = bld.shlib(features = 'cxx cxxshlib', source=libpbd_sources)
+        obj              = bld.shlib(features = 'cxx cxxshlib', source=sources)
         obj.defines = [ 'LIBPBD_DLL_EXPORTS=1' ]
     else:
-        obj              = bld.stlib(features = 'cxx cxxstlib', source=libpbd_sources)
+        obj              = bld.stlib(features = 'cxx cxxstlib', source=sources)
         obj.cxxflags     = [ bld.env['compiler_flags_dict']['pic'] ]
         obj.cflags       = [ bld.env['compiler_flags_dict']['pic'] ]
         obj.defines      = []
