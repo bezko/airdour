@@ -582,9 +582,7 @@ void do_toggle_selection_muted ();
 	ID2D1SolidColorBrush*     _brush_meter_hot;
 	ID2D1LinearGradientBrush* _brush_bg;
 	IDWriteTextFormat*        _fmt_brand;
-	IDWriteTextFormat*        _fmt_body;
 	IDWriteTextFormat*        _fmt_meta;
-	IDWriteTextFormat*        _fmt_pane;
 	UiDraw                    _ui;
 
 	float _pulse;

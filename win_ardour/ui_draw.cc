@@ -296,38 +296,6 @@ UiDraw::divider (const D2D1_RECT_F& r)
 }
 
 void
-UiDraw::text_n (const wchar_t* s, UINT32 len, ui::TextRole role,
-                ui::ColorToken c, const D2D1_RECT_F& r,
-                DWRITE_TEXT_ALIGNMENT align)
-{
-	if (!_rt || !s) {
-		return;
-	}
-	IDWriteTextFormat* f = fmt (role);
-	ID2D1SolidColorBrush* br = brush (c);
-	if (!f || !br) {
-		return;
-	}
-	const DWRITE_TEXT_ALIGNMENT old_align = f->GetTextAlignment ();
-	const DWRITE_PARAGRAPH_ALIGNMENT old_para = f->GetParagraphAlignment ();
-	f->SetTextAlignment (align);
-	f->SetParagraphAlignment (DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
-	_rt->DrawTextW (s, len, f, r, br);
-	f->SetTextAlignment (old_align);
-	f->SetParagraphAlignment (old_para);
-}
-
-void
-UiDraw::text (const wchar_t* s, ui::TextRole role, ui::ColorToken c,
-              const D2D1_RECT_F& r, DWRITE_TEXT_ALIGNMENT align)
-{
-	if (!s) {
-		return;
-	}
-	text_n (s, static_cast<UINT32> (std::wcslen (s)), role, c, r, align);
-}
-
-void
 UiDraw::text_vcenter_n (const wchar_t* s, UINT32 len, ui::TextRole role,
                         ui::ColorToken c, const D2D1_RECT_F& r,
                         DWRITE_TEXT_ALIGNMENT align)
