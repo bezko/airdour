@@ -47,9 +47,6 @@ public:
 	bool start ();
 	bool stop ();
 
-	void set_enabled (bool enable);
-	bool get_enabled ();
-
 	std::string name () const { return m_name; }
 
 private: // Methods
@@ -88,7 +85,6 @@ private: // Data
 	HANDLE m_timer;
 
 	bool m_started;
-	bool m_enabled;
 
 	std::string m_name;
 

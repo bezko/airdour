@@ -21,7 +21,6 @@
 #include <mmsystem.h>
 #include <glibmm.h>
 
-#include <sstream>
 #include <set>
 
 #include "pbd/error.h"
@@ -38,8 +37,6 @@ WinMMEMidiIO::WinMMEMidiIO()
 	: m_active (false)
 	, m_enabled (true)
 	, m_run (false)
-	, m_changed_callback (0)
-	, m_changed_arg (0)
 {
 	pthread_mutex_init (&m_device_lock, 0);
 }
@@ -93,36 +90,6 @@ WinMMEMidiIO::enqueue_output_event (uint32_t port,
 
 	// m_outputs access should be protected by trylock
 	return m_outputs[port]->enqueue_midi_event (timestamp, d, s);
-}
-
-
-std::string
-WinMMEMidiIO::port_id (uint32_t port, bool input)
-{
-	std::stringstream ss;
-
-	if (input) {
-		ss << "system:midi_capture_";
-		ss << port;
-	} else {
-		ss << "system:midi_playback_";
-		ss << port;
-	}
-	return ss.str();
-}
-
-std::string WinMMEMidiIO::port_name(uint32_t port, bool input)
-{
-	if (input) {
-		if (port < m_inputs.size ()) {
-			return m_inputs[port]->name ();
-		}
-	} else {
-		if (port < m_outputs.size ()) {
-			return m_outputs[port]->name ();
-		}
-	}
-	return "";
 }
 
 void
@@ -418,10 +385,6 @@ WinMMEMidiIO::discover()
 	DEBUG_MIDI (string_compose ("Discovered %1 inputs and %2 outputs\n",
 	                            m_inputs.size (),
 	                            m_outputs.size ()));
-
-	if (m_changed_callback) {
-		m_changed_callback(m_changed_arg);
-	}
 
 	m_active = true;
 	pthread_mutex_unlock (&m_device_lock);

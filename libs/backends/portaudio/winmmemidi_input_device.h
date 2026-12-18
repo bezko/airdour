@@ -55,10 +55,6 @@ public: // methods
 	bool start ();
 	bool stop ();
 
-	void set_enabled (bool enable);
-
-	bool get_enabled ();
-
 	/**
 	 * @return Name of midi device
 	 */
@@ -92,7 +88,6 @@ private: // data
 
 	std::string m_name;
 
-	// can't use unique_ptr yet
 	const std::unique_ptr<PBD::RingBuffer<uint8_t> > m_midi_buffer;
 	std::unique_ptr<uint8_t[]> m_sysex_buffer;
 };
