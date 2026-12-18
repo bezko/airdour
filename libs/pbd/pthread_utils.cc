@@ -90,24 +90,12 @@ std::string GetLastErrorAsString()
 static bool
 set_win_set_realtime_policy (pthread_t thread, int priority)
 {
+	/* Thread priority only. A process priority class would raise every thread. */
 	if (priority < 12) {
 		return false;
 	}
-	bool ok = false;
-
-	if (SetPriorityClass (GetCurrentProcess (), 0x00000100 /* REALTIME_PRIORITY_CLASS */)) {
-		/* see https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities */
-		ok = SetThreadPriority (pthread_gethandle (thread), priority);
-		DEBUG_TRACE (PBD::DEBUG::Threads, string_compose ("Using Windows RT thread class. set priority: %1\n", ok ? "OK" : GetLastErrorAsString ()));
-	} else {
-		DEBUG_TRACE (PBD::DEBUG::Threads, string_compose ("Cannot use Windows RT thread class: %1\n", GetLastErrorAsString ()));
-		ok = SetPriorityClass (GetCurrentProcess (), 0x00000080 /* HIGH_PRIORITY_CLASS */);
-		DEBUG_TRACE (PBD::DEBUG::Threads, string_compose ("Using Windows high priority thread class: %1\n", ok ? "OK" : GetLastErrorAsString ()));
-		if (ok) {
-			ok = SetThreadPriority (pthread_gethandle (thread), priority);
-			DEBUG_TRACE (PBD::DEBUG::Threads, string_compose ("Set Windows high thread priority: %1\n", ok ? "OK" : GetLastErrorAsString ()));
-		}
-	}
+	bool ok = SetThreadPriority (pthread_gethandle (thread), priority);
+	DEBUG_TRACE (PBD::DEBUG::Threads, string_compose ("Set Windows thread priority: %1\n", ok ? "OK" : GetLastErrorAsString ()));
 	return ok;
 }
 #endif

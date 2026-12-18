@@ -86,6 +86,7 @@ initialize ()
 		DEBUG_THREADS (
 		    "MMCSS Unable to resolve necessary symbols, unloading avrt.dll\n");
 		deinitialize ();
+		return false;
 	}
 
 	return true;
