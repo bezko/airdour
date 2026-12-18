@@ -385,7 +385,10 @@ def build(bld):
     sources = list(libardour_sources)
     if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
         # GTK dialogs, the OSC surface, or the rhythm-ferret / time-fx
-        # editor tools. LTCReader stays (Lua). RBStretch/Pitch stay.
+        # editor tools. LTCReader stays (Lua). RBStretch/Pitch stay, and
+        # SPStretch stays too: rb_effect.cc includes ardour/stretch.h and
+        # MSVC emits the vftable of the dllexport'd SPStretch there, so
+        # dropping sp_stretch.cc leaves its destructor/run unresolved.
         # Keep the sources in-tree for other targets.
         drop = set([
                 'audio_library.cc',
@@ -396,7 +399,6 @@ def build(bld):
                 'library.cc',
                 'midi_stretch.cc',
                 'onset_detector.cc',
-                'sp_stretch.cc',
                 'strum.cc',
                 'zeroconf.cc',
                 ])
