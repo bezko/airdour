@@ -34,18 +34,24 @@ def configure(conf):
     autowaf.check_pkg(conf, 'sigc++-2.0', uselib_store='SIGCPP', atleast_version='2.0')
 
 def build(bld):
+    # IPMIDIPort is only referenced by libs/surfaces/mackie, which the
+    # Windows-only graph does not build. Keep the source for other targets.
+    sources = libmidi_sources
+    if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
+        sources = [s for s in libmidi_sources if s != 'ipmidi_port.cc']
+
     # Library
     if bld.is_defined ('INTERNAL_SHARED_LIBS'):
-        obj              = bld.shlib(features = 'cxx cxxshlib', source=libmidi_sources)
+        obj              = bld.shlib(features = 'cxx cxxshlib', source=sources)
         obj.defines      = [ 'LIBMIDIPP_DLL_EXPORTS=1' ]
     else:
-        obj              = bld.stlib(features = 'cxx cxxstlib', source=libmidi_sources)
+        obj              = bld.stlib(features = 'cxx cxxstlib', source=sources)
         obj.cxxflags     = [ bld.env['compiler_flags_dict']['pic'] ]
         obj.defines      = []
 
     # everybody loves JACK
     obj.export_includes = ['.']
-    obj.includes     = ['.', '../surfaces/control_protocol', '../ardour' ]
+    obj.includes     = ['.', '../ardour' ]
     obj.name         = 'libmidipp'
     obj.target       = 'midipp'
     obj.uselib       = 'GLIBMM SIGCPP XML OSX'
