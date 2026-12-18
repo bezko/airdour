@@ -7,24 +7,24 @@ description: "Feature-by-feature guide to Airdour 0.1.0 alpha: workspace, transp
 # Airdour — User Manual
 
 **Airdour 0.1.0 (alpha)** — a Windows-native digital audio workstation built on the
-Ardour 9 audio engine, with a Direct2D user interface and a shared-mode WASAPI backend.
+Ardour 9 audio engine, with a Direct2D user interface and a WASAPI backend.
 
 This manual walks through every part of the application as it appears on screen: the
 workspace, transport, menus, editor, MIDI piano roll, mixer, plug-ins, analysis
 meters, sessions, preferences and the command line. Every screenshot in this manual
 was captured from the running application.
 
-> **Note:** Airdour runs on Windows 10 and Windows 11 (64-bit). Audio output uses **WASAPI
-> shared mode** only: there is no ASIO driver requirement, and Airdour does not take
-> exclusive control of your sound card, so browser and media playback keep working
-> while you edit.
+> **Note:** Airdour runs on Windows 10 and Windows 11 (64-bit). Audio uses **WASAPI**.
+> Shared mode is the default, so other programs can keep using the device. Preferences
+> can request exclusive render; if the device refuses the format, playback falls back
+> to shared. Capture stays shared. There is no ASIO driver.
 
 ---
 
 ## Contents
 
 1. [Installing and starting](#1-installing-and-starting)
-2. [First launch: the demo song](#2-first-launch-the-demo-song)
+2. [Recovery](#2-recovery)
 3. [The workspace at a glance](#3-the-workspace-at-a-glance)
 4. [Transport bar](#4-transport-bar)
 5. [Menus](#5-menus)
@@ -50,12 +50,14 @@ Airdour is distributed in two forms:
 
 | Package | How to use it |
 | --- | --- |
-| **Installer** — `airdour-0.1.0-alpha-win64-setup.exe` | Run it. It installs to `%LOCALAPPDATA%\Programs\Airdour` (or `Program Files` if elevated), adds Start Menu shortcuts and registers an uninstaller. |
-| **Portable ZIP** — `airdour-0.1.0-alpha-win64-shell.zip` | Unzip anywhere and run `run-airdour.bat`. Nothing is written outside your user profile. |
+| **Installer** — `airdour-*-win64-setup.exe` | Run it. The default folder is `%LOCALAPPDATA%\Airdour`. It adds Start Menu shortcuts and registers an uninstaller. |
+| **Portable ZIP** — `airdour-*-win64-shell.zip` | Unzip anywhere and run `run-airdour.bat`. Nothing is written outside your user profile. |
 
 Both contain the same engine, plug-ins, panners and launcher. The launcher
-(`run-airdour.bat`) sets the DLL search path, points `VST3_PATH` at the bundled
-instrument folder, and starts `airdour_win_shell.exe` with the WASAPI backend.
+(`run-airdour.bat`) puts its folder on `PATH` and sets `ARDOUR_DLL_PATH` and
+`ARDOUR_BACKEND_PATH`, then starts `airdour_win_shell.exe`. With no arguments it
+passes `--backend WASAPI` when the WASAPI backend DLL is present, and `--no-engine`
+when it is not.
 
 > **Important:** Launch Airdour through `run-airdour.bat` (or the Start Menu shortcut). Starting
 > `airdour_win_shell.exe` directly from Explorer can fail with a missing-DLL error
@@ -65,29 +67,7 @@ The alpha build is not code-signed, so SmartScreen shows a warning on first run.
 
 ---
 
-## 2. First launch: the demo song
-
-A fresh install opens onto a demo arrangement and starts playing it. The song is
-built on the fly — **no audio samples are used**; every sound is synthesised by the
-bundled instruments:
-
-| Track / bus | Contents |
-| --- | --- |
-| Drums | `Airdour Drums` — kick, snare, clap, hats, toms and cymbals |
-| Bass | `Airdour Mono` — saw/square oscillator, filter with envelope |
-| FM Keys | `Airdour FM` — 8-voice two-operator FM chords and lead |
-| AUX Chorus | `Airdour Chorus`, fed by sends from all three tracks |
-| AUX Space | ACE Reverb + ACE Delay, fed by sends from all three tracks |
-| Master | ACE Compressor (pre-fader) → ACE Limiter (post-fader, −1 dB ceiling) |
-
-The demo is saved to `<Documents>\Airdour\Airdour Demo` and loops eight bars at
-120 BPM. It is offered **once per user**: the marker file
-`%LOCALAPPDATA%\Airdour\first-run-demo` records that you have seen it. Delete that
-file to replay the first-run experience.
-
-You can reopen the demo at any time with **File ▸ Airdour Demo Song**. Doing so also
-binds its drum part in the piano roll, so the song is editable from the menu rather
-than only on first launch.
+## 2. Recovery
 
 If a previous session ended abnormally, a **recovery prompt** appears before the
 editor: press **Y** to restore the autosaved snapshot or **N** to discard it.
@@ -96,7 +76,7 @@ editor: press **Y** to restore the autosaved snapshot or **N** to discard it.
 
 ## 3. The workspace at a glance
 
-![The Airdour workspace with the demo song loaded](user-manual-images/fig-01-workspace.png)
+![The Airdour workspace](user-manual-images/fig-01-workspace.png)
 
 *Figure 1 — the complete workspace: brand bar and menu, transport, editor on the
 left, mixer on the right, status bar along the bottom. (Captured with the Dummy
@@ -191,15 +171,10 @@ theme and DPI scaling.
 
 ### 5.1 File
 
-![File menu](user-manual-images/fig-09-menu-file.png)
-
-*Figure 4 — File menu.*
-
 | Item | Shortcut | Notes |
 | --- | --- | --- |
 | New Session | `Ctrl+N` | Choose a parent folder and a session name. |
 | Open Session… | `Ctrl+O` | Folder picker; a session is a folder, not a single file. |
-| Airdour Demo Song | — | Reopens (or builds) the demo and binds its drum part. |
 | Save Session | `Ctrl+S` | Writes the session XML, playlists and MIDI data. |
 | Save Session As… | `Shift+Ctrl+S` | Saves a copy, including media. |
 | Import Audio… | — | Adds an audio file to the focused/armed audio track. |
@@ -366,11 +341,10 @@ at the playhead.*
 
 ## 8. The piano roll and MIDI editing
 
-![Piano roll with the drum part](user-manual-images/fig-05-piano-roll.png)
+![Piano roll](user-manual-images/fig-05-piano-roll.png)
 
 *Figure 13 — the piano roll: note grid on top, velocity lane below it, and the MIDI
-CC lane at the bottom. The demo's drum part is bound, so the roll is scrolled to the
-kit's pitch range.*
+CC lane at the bottom.*
 
 ### 8.1 Drawing and editing notes
 
@@ -509,9 +483,7 @@ make sound with no external sound font or plug-in.
 ### 11.2 VST3 hosting
 
 Airdour scans the standard VST3 locations (`C:\Program Files\Common Files\VST3`)
-plus anything on `VST3_PATH`. The installed package points `VST3_PATH` at the
-bundled `VST3\AirdourSynths.vst3`, so the demo instruments are found without
-touching your plug-in folders.
+plus anything on `VST3_PATH`.
 
 - Insert: right-click a mixer strip and pick a scanned plug-in, or use
   **View ▸ Preferences** to browse the catalogue.
@@ -608,15 +580,15 @@ render is sample-accurate and unaffected by window state.
 
 | Section | What you can set |
 | --- | --- |
-| **Backend** | `Dummy` (silent, for testing) or `WASAPI` (shared-mode output), plus the buffer period: Auto, 480 or 512 frames |
+| **Backend** | `Dummy` (silent, for testing) or `WASAPI`, Shared or Exclusive, plus the buffer period: Auto, 480 or 512 frames |
 | **Defaults** | Whether the metronome (click) and snapping start enabled in new sessions |
 | **Audio devices** | Output and input device, with previous/next buttons, and **Restart audio** to re-open the device after a change |
 | **VST3** | Rescan the plug-in folders, view the scanned catalogue, bypass or unload the current insert, reset its parameters |
 | **Close / Save** | Close the panel, or persist the choices for the next launch |
 
 Latency is reported per direction (input and output frames) so you can compare
-buffer sizes in shared mode. Preferences persist to `instant.xml` plus the Ardour
-RC configuration.
+buffer sizes. Preferences persist to `instant.xml` plus the Ardour
+RC configuration. The WASAPI choice is stored as `wasapi-exclusive`.
 
 ---
 
@@ -679,11 +651,9 @@ full set is whatever the shell dispatches, including:
 `midi-quantize`, `midi-transpose`, `plugin`, `vst3`, `mute-solo`, `locate`, `zoom`,
 `stretch`, `pitch`, `reverse`, `normalize`, `strip-silence`, `consolidate`,
 `freeze`, `history`, `prefs`, `recent`, `recovery`, `spectrum`, `correlation`,
-`loudness`, `demo`, `demo-proof`, `demo-menu`, `perf`, `ui-layout`, `track-capacity`.
+`loudness`, `perf`, `ui-layout`, `track-capacity`.
 
 ```bat
-:: device-free render of the demo, then a timing sample
-run-airdour.bat --backend Dummy --smoke-demo --timeout 40
 run-airdour.bat --backend WASAPI --smoke-perf --timeout 10
 ```
 
@@ -711,11 +681,10 @@ working-set memory, and prints one `PERF` line per window.
 | MIDI notes are silent | The track needs an instrument: `ACE Reasonable Synth` is added to the MIDI track automatically; VST3 instruments must be scanned and inserted. |
 | A plug-in has no window | Expected: this build does not host plug-in editors (see section 11). |
 | Launch fails with a missing DLL | Start through `run-airdour.bat` or the Start Menu shortcut. |
-| The demo plays again on every launch | Delete `%LOCALAPPDATA%\Airdour\first-run-demo` only if you want to replay it; otherwise the demo is offered once. |
 
 Known limits of the alpha:
 
-- **Shared mode only** — no ASIO, no WASAPI exclusive mode, no DirectSound.
+- **WASAPI** — shared by default. Exclusive is render only and falls back to shared when the device refuses the format. Capture stays shared. No ASIO and no DirectSound.
 - **No plug-in editors** — parameters are surfaced in the shell.
 - **MIDI depth** — note editing, quantise, transforms and CC lanes are implemented;
   per-note expression lanes beyond the CC automation lane are not.
@@ -729,10 +698,8 @@ Known limits of the alpha:
 
 | Path | Contents |
 | --- | --- |
-| `<Documents>\Airdour\` | Created sessions, including `Airdour Demo` |
-| `%LOCALAPPDATA%\Airdour\first-run-demo` | Marker that the demo was offered |
-| `%APPDATA%\Ardour*\` | Ardour RC configuration and `instant.xml` preferences |
-| `<install folder>\VST3\` | Bundled `AirdourSynths.vst3` instruments |
+| `%LOCALAPPDATA%\Airdour` | Default install folder (the installer directory page can change it) |
+| `%LOCALAPPDATA%\Airdour<major>\` | RC configuration and `instant.xml` preferences, when `XDG_CONFIG_HOME` is unset. The folder name is the program name plus the major version. |
 | `<install folder>\LV2\` | Bundled ACE effects and synth |
 | `<session>\export\` | Rendered mixdowns and stems |
 
