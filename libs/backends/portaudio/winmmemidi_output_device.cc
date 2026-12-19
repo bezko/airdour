@@ -33,9 +33,23 @@
 
 #include "debug.h"
 
-// remove dup with input_device
 static const uint32_t MIDI_BUFFER_SIZE = 32768;
 static const uint32_t MAX_QUEUE_SIZE = 4096;
+
+static std::string
+pname_to_utf8 (const WCHAR* pname)
+{
+	if (!pname) {
+		return std::string ();
+	}
+	int n = WideCharToMultiByte (CP_UTF8, 0, pname, -1, NULL, 0, NULL, NULL);
+	if (n <= 1) {
+		return std::string ();
+	}
+	std::string out (n - 1, '\0');
+	WideCharToMultiByte (CP_UTF8, 0, pname, -1, &out[0], n, NULL, NULL);
+	return out;
+}
 
 namespace ARDOUR {
 
@@ -150,16 +164,16 @@ WinMMEMidiOutputDevice::close (std::string& error_msg)
 bool
 WinMMEMidiOutputDevice::set_device_name (UINT index)
 {
-	MIDIOUTCAPS capabilities;
+	MIDIOUTCAPSW capabilities;
 	MMRESULT result =
-	    midiOutGetDevCaps (index, &capabilities, sizeof(capabilities));
+	    midiOutGetDevCapsW (index, &capabilities, sizeof(capabilities));
 
 	if (result != MMSYSERR_NOERROR) {
 		DEBUG_MIDI (get_error_string (result));
 		m_name = "Unknown Midi Output Device";
 		return false;
 	} else {
-		m_name = Glib::locale_to_utf8 (capabilities.szPname);
+		m_name = pname_to_utf8 (capabilities.szPname);
 	}
 	return true;
 }
@@ -169,7 +183,7 @@ WinMMEMidiOutputDevice::get_error_string (MMRESULT error_code)
 {
 	char error_msg[MAXERRORLENGTH];
 	MMRESULT result = midiOutGetErrorText (error_code, error_msg, MAXERRORLENGTH);
-	if (result != MMSYSERR_NOERROR) {
+	if (result == MMSYSERR_NOERROR) {
 		return error_msg;
 	}
 	return "WinMMEMidiOutput: Unknown Error code";
@@ -228,7 +242,6 @@ WinMMEMidiOutputDevice::start_midi_output_thread ()
 {
 	m_thread_quit = false;
 
-	// TODO Use native threads
 	if (pbd_realtime_pthread_create ("WinMME Output", PBD_SCHED_FIFO, PBD_RT_PRI_MIDI, PBD_RT_STACKSIZE_HELP,
 				&m_output_thread_handle, midi_output_thread, this)) {
 		return false;
@@ -344,10 +357,11 @@ WinMMEMidiOutputDevice::midi_output_thread ()
 	DEBUG_MIDI ("WinMMEMidiOut: MIDI output thread started\n");
 
 #ifdef USE_MMCSS_THREAD_PRIORITIES
-	HANDLE task_handle;
+	HANDLE task_handle = NULL;
 
-	PBD::MMCSS::set_thread_characteristics ("Pro Audio", &task_handle);
-	PBD::MMCSS::set_thread_priority (task_handle, PBD::MMCSS::AVRT_PRIORITY_HIGH);
+	if (PBD::MMCSS::set_thread_characteristics ("Pro Audio", &task_handle)) {
+		PBD::MMCSS::set_thread_priority (task_handle, PBD::MMCSS::AVRT_PRIORITY_HIGH);
+	}
 #endif
 
 	while (!m_thread_quit) {
@@ -482,7 +496,9 @@ WinMMEMidiOutputDevice::midi_output_thread ()
 	}
 
 #ifdef USE_MMCSS_THREAD_PRIORITIES
-	PBD::MMCSS::revert_thread_characteristics (task_handle);
+	if (task_handle) {
+		PBD::MMCSS::revert_thread_characteristics (task_handle);
+	}
 #endif
 
 	m_thread_running = false;

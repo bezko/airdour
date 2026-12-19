@@ -19,7 +19,6 @@
 
 #include <windows.h>
 #include <mmsystem.h>
-#include <glibmm.h>
 
 #include <set>
 
@@ -32,6 +31,21 @@
 #include "pbd/i18n.h"
 
 using namespace ARDOUR;
+
+static std::string
+pname_to_utf8 (const WCHAR* pname)
+{
+	if (!pname) {
+		return std::string ();
+	}
+	int n = WideCharToMultiByte (CP_UTF8, 0, pname, -1, NULL, 0, NULL, NULL);
+	if (n <= 1) {
+		return std::string ();
+	}
+	std::string out (n - 1, '\0');
+	WideCharToMultiByte (CP_UTF8, 0, pname, -1, &out[0], n, NULL, NULL);
+	return out;
+}
 
 WinMMEMidiIO::WinMMEMidiIO()
 	: m_active (false)
@@ -103,6 +117,7 @@ WinMMEMidiIO::start ()
 	m_run = true;
 	DEBUG_MIDI ("Starting MIDI driver\n");
 
+	update_device_info ();
 	discover();
 	start_devices ();
 }
@@ -179,16 +194,15 @@ WinMMEMidiIO::clear_device_info ()
 bool
 WinMMEMidiIO::get_input_name_from_index (int index, std::string& name)
 {
-	MIDIINCAPS capabilities;
-	MMRESULT result = midiInGetDevCaps(index, &capabilities, sizeof(capabilities));
+	MIDIINCAPSW capabilities;
+	MMRESULT result = midiInGetDevCapsW(index, &capabilities, sizeof(capabilities));
 
 	if (result == MMSYSERR_NOERROR) {
+		name = pname_to_utf8 (capabilities.szPname);
 		DEBUG_MIDI(string_compose("Input Device: name : %1, mid : %2, pid : %3\n",
-		                          capabilities.szPname,
+		                          name,
 		                          capabilities.wMid,
 		                          capabilities.wPid));
-
-		name = Glib::locale_to_utf8 (capabilities.szPname);
 		return true;
 	} else {
 		DEBUG_MIDI ("Unable to get WinMME input device capabilities\n");
@@ -199,15 +213,14 @@ WinMMEMidiIO::get_input_name_from_index (int index, std::string& name)
 bool
 WinMMEMidiIO::get_output_name_from_index (int index, std::string& name)
 {
-	MIDIOUTCAPS capabilities;
-	MMRESULT result = midiOutGetDevCaps(index, &capabilities, sizeof(capabilities));
+	MIDIOUTCAPSW capabilities;
+	MMRESULT result = midiOutGetDevCapsW(index, &capabilities, sizeof(capabilities));
 	if (result == MMSYSERR_NOERROR) {
+		name = pname_to_utf8 (capabilities.szPname);
 		DEBUG_MIDI(string_compose("Output Device: name : %1, mid : %2, pid : %3\n",
-		                          capabilities.szPname,
+		                          name,
 		                          capabilities.wMid,
 		                          capabilities.wPid));
-
-		name = Glib::locale_to_utf8 (capabilities.szPname);
 		return true;
 	} else {
 		DEBUG_MIDI ("Unable to get WinMME output device capabilities\n");

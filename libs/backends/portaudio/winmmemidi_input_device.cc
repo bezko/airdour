@@ -24,8 +24,6 @@
 #include <cassert>
 #include <cmath>
 
-#include <glibmm.h>
-
 #include "pbd/compose.h"
 #include "pbd/microseconds.h"
 #include "pbd/windows_timer_utils.h"
@@ -37,6 +35,21 @@
 
 static const uint32_t MIDI_BUFFER_SIZE = 32768;
 static const uint32_t SYSEX_BUFFER_SIZE = 32768;
+
+static std::string
+pname_to_utf8 (const WCHAR* pname)
+{
+	if (!pname) {
+		return std::string ();
+	}
+	int n = WideCharToMultiByte (CP_UTF8, 0, pname, -1, NULL, 0, NULL, NULL);
+	if (n <= 1) {
+		return std::string ();
+	}
+	std::string out (n - 1, '\0');
+	WideCharToMultiByte (CP_UTF8, 0, pname, -1, &out[0], n, NULL, NULL);
+	return out;
+}
 
 namespace ARDOUR {
 
@@ -55,7 +68,6 @@ WinMMEMidiInputDevice::WinMMEMidiInputDevice (int index)
 		throw std::runtime_error (error_msg);
 	}
 
-	// perhaps this should be called in open
 	if (!add_sysex_buffer (error_msg)) {
 		DEBUG_MIDI (error_msg);
 		std::string close_error;
@@ -154,14 +166,14 @@ WinMMEMidiInputDevice::add_sysex_buffer (std::string& error_msg)
 bool
 WinMMEMidiInputDevice::set_device_name (UINT index)
 {
-	MIDIINCAPS capabilities;
-	MMRESULT result = midiInGetDevCaps (index, &capabilities, sizeof(capabilities));
+	MIDIINCAPSW capabilities;
+	MMRESULT result = midiInGetDevCapsW (index, &capabilities, sizeof(capabilities));
 	if (result != MMSYSERR_NOERROR) {
 		DEBUG_MIDI (get_error_string (result));
 		m_name = "Unknown Midi Input Device";
 		return false;
 	} else {
-		m_name = Glib::locale_to_utf8 (capabilities.szPname);
+		m_name = pname_to_utf8 (capabilities.szPname);
 	}
 	return true;
 }
@@ -171,7 +183,7 @@ WinMMEMidiInputDevice::get_error_string (MMRESULT error_code)
 {
 	char error_msg[MAXERRORLENGTH];
 	MMRESULT result = midiInGetErrorText (error_code, error_msg, MAXERRORLENGTH);
-	if (result != MMSYSERR_NOERROR) {
+	if (result == MMSYSERR_NOERROR) {
 		return error_msg;
 	}
 	return "WinMMEMidiInput: Unknown Error code";
