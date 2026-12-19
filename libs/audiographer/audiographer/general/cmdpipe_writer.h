@@ -22,7 +22,7 @@
 namespace AudioGrapher
 {
 
-/** Writer for audio files using libsndfile.
+/** Writer that pipes audio to an external encoder command.
   * Only short, int and float are valid template parameters
   */
 template <typename T = DefaultSampleType>
@@ -41,9 +41,7 @@ public:
 	{
 		add_supported_flag (ProcessContext<T>::EndOfInput);
 
-		if (tmp_fd >= 0) {
-			;
-		} else if (proc->start (ARDOUR::SystemExec::ShareWithParent)) {
+		if (tmp_fd < 0 && proc->start (ARDOUR::SystemExec::ShareWithParent)) {
 			throw ARDOUR::ExportFailed ("External encoder (ffmpeg) cannot be started.");
 		}
 		proc->Terminated.connect_same_thread (exec_connections, std::bind (&CmdPipeWriter::encode_complete, this));

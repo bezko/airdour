@@ -339,6 +339,26 @@ create_pipe (HANDLE *pipe, bool in)
 	CloseHandle(tmpHandle);
 }
 
+static HANDLE
+nul_handle ()
+{
+	SECURITY_ATTRIBUTES secAtt = { sizeof(SECURITY_ATTRIBUTES), NULL, TRUE };
+	return CreateFileA ("NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, &secAtt, OPEN_EXISTING, 0, NULL);
+}
+
+static HANDLE
+parent_stderr_handle ()
+{
+	HANDLE src = GetStdHandle (STD_ERROR_HANDLE);
+	HANDLE dup = INVALID_HANDLE_VALUE;
+
+	if (src != NULL && src != INVALID_HANDLE_VALUE
+	    && DuplicateHandle (GetCurrentProcess (), src, GetCurrentProcess (), &dup, 0, TRUE, DUPLICATE_SAME_ACCESS)) {
+		return dup;
+	}
+	return nul_handle ();
+}
+
 static void
 destroy_pipe (HANDLE pipe[2])
 {
@@ -476,10 +496,9 @@ SystemExec::start (StdErrMode stderr_mode, const char * /*vfork_exec_wrapper*/)
 	/* merge stout & stderr */
 		DuplicateHandle(GetCurrentProcess(), stdoutP[1], GetCurrentProcess(), &stderrP[1], 0, TRUE, DUPLICATE_SAME_ACCESS);
 	} else if (stderr_mode == IgnoreAndClose) {
-		//TODO read/flush this pipe or close it...
-		create_pipe(stderrP, false);
+		stderrP[1] = nul_handle ();
 	} else {
-		//TODO: keep stderr of this process mode.
+		stderrP[1] = parent_stderr_handle ();
 	}
 
 	bool success = false;
