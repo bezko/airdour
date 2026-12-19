@@ -19,7 +19,6 @@
 
 #include <windows.h>
 #include <mmsystem.h>
-#include <glibmm.h>
 
 #include <set>
 
@@ -103,6 +102,7 @@ WinMMEMidiIO::start ()
 	m_run = true;
 	DEBUG_MIDI ("Starting MIDI driver\n");
 
+	update_device_info ();
 	discover();
 	start_devices ();
 }
@@ -179,16 +179,15 @@ WinMMEMidiIO::clear_device_info ()
 bool
 WinMMEMidiIO::get_input_name_from_index (int index, std::string& name)
 {
-	MIDIINCAPS capabilities;
-	MMRESULT result = midiInGetDevCaps(index, &capabilities, sizeof(capabilities));
+	MIDIINCAPSW capabilities;
+	MMRESULT result = midiInGetDevCapsW(index, &capabilities, sizeof(capabilities));
 
 	if (result == MMSYSERR_NOERROR) {
+		name = pname_to_utf8 (capabilities.szPname);
 		DEBUG_MIDI(string_compose("Input Device: name : %1, mid : %2, pid : %3\n",
-		                          capabilities.szPname,
+		                          name,
 		                          capabilities.wMid,
 		                          capabilities.wPid));
-
-		name = Glib::locale_to_utf8 (capabilities.szPname);
 		return true;
 	} else {
 		DEBUG_MIDI ("Unable to get WinMME input device capabilities\n");
@@ -199,15 +198,14 @@ WinMMEMidiIO::get_input_name_from_index (int index, std::string& name)
 bool
 WinMMEMidiIO::get_output_name_from_index (int index, std::string& name)
 {
-	MIDIOUTCAPS capabilities;
-	MMRESULT result = midiOutGetDevCaps(index, &capabilities, sizeof(capabilities));
+	MIDIOUTCAPSW capabilities;
+	MMRESULT result = midiOutGetDevCapsW(index, &capabilities, sizeof(capabilities));
 	if (result == MMSYSERR_NOERROR) {
+		name = pname_to_utf8 (capabilities.szPname);
 		DEBUG_MIDI(string_compose("Output Device: name : %1, mid : %2, pid : %3\n",
-		                          capabilities.szPname,
+		                          name,
 		                          capabilities.wMid,
 		                          capabilities.wPid));
-
-		name = Glib::locale_to_utf8 (capabilities.szPname);
 		return true;
 	} else {
 		DEBUG_MIDI ("Unable to get WinMME output device capabilities\n");
@@ -238,12 +236,12 @@ WinMMEMidiIO::update_device_info ()
 		}
 	}
 
-	clear_device_info ();
-
 	for (std::set<std::string>::const_iterator i = device_names.begin();
 	     i != device_names.end();
 	     ++i) {
-	  m_device_info.push_back(new MidiDeviceInfo(*i));
+		if (!get_device_info (*i)) {
+			m_device_info.push_back(new MidiDeviceInfo(*i));
+		}
 	}
 }
 
