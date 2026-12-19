@@ -19,6 +19,7 @@
  */
 
 #include "winmmemidi_output_device.h"
+#include "winmmemidi_io.h"
 
 #include <glibmm.h>
 
@@ -35,21 +36,6 @@
 
 static const uint32_t MIDI_BUFFER_SIZE = 32768;
 static const uint32_t MAX_QUEUE_SIZE = 4096;
-
-static std::string
-pname_to_utf8 (const WCHAR* pname)
-{
-	if (!pname) {
-		return std::string ();
-	}
-	int n = WideCharToMultiByte (CP_UTF8, 0, pname, -1, NULL, 0, NULL, NULL);
-	if (n <= 1) {
-		return std::string ();
-	}
-	std::string out (n - 1, '\0');
-	WideCharToMultiByte (CP_UTF8, 0, pname, -1, &out[0], n, NULL, NULL);
-	return out;
-}
 
 namespace ARDOUR {
 

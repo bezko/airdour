@@ -32,21 +32,6 @@
 
 using namespace ARDOUR;
 
-static std::string
-pname_to_utf8 (const WCHAR* pname)
-{
-	if (!pname) {
-		return std::string ();
-	}
-	int n = WideCharToMultiByte (CP_UTF8, 0, pname, -1, NULL, 0, NULL, NULL);
-	if (n <= 1) {
-		return std::string ();
-	}
-	std::string out (n - 1, '\0');
-	WideCharToMultiByte (CP_UTF8, 0, pname, -1, &out[0], n, NULL, NULL);
-	return out;
-}
-
 WinMMEMidiIO::WinMMEMidiIO()
 	: m_active (false)
 	, m_enabled (true)
@@ -251,12 +236,12 @@ WinMMEMidiIO::update_device_info ()
 		}
 	}
 
-	clear_device_info ();
-
 	for (std::set<std::string>::const_iterator i = device_names.begin();
 	     i != device_names.end();
 	     ++i) {
-	  m_device_info.push_back(new MidiDeviceInfo(*i));
+		if (!get_device_info (*i)) {
+			m_device_info.push_back(new MidiDeviceInfo(*i));
+		}
 	}
 }
 
