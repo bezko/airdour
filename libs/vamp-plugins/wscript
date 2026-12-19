@@ -39,7 +39,7 @@ def build(bld):
     obj.name         = 'libardourvampplugins'
     obj.target       = 'ardourvampplugins'
     obj.uselib       = 'FFTW3F VAMPSDK QMDSP'
-    obj.use          = 'libvampplugin libqm-dsp'
+    obj.use          = 'libqm-dsp'
     autowaf.ensure_visible_symbols (obj, True)
     if bld.is_defined('HAVE_AUBIO4'):
         obj.source += ' Onset.cpp '

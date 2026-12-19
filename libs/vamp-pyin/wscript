@@ -36,7 +36,6 @@ def build(bld):
     obj.name         = 'libardourvamppyin'
     obj.target       = 'ardourvamppyin'
     obj.uselib       = 'VAMPSDK'
-    obj.use          = 'libvampplugin'
     autowaf.ensure_visible_symbols (obj, True)
     obj.vnum         = VAMP_PYIN_LIB_VERSION
     obj.install_path = os.path.join(bld.env['LIBDIR'], 'vamp')
