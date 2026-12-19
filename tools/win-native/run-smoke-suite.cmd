@@ -13,5 +13,13 @@ if not exist "%BUILD_DIR%\CMakeCache.txt" (
 )
 set "CTEST_CONFIG="
 findstr /C:"CMAKE_CONFIGURATION_TYPES" "%BUILD_DIR%\CMakeCache.txt" >nul 2>&1 && set "CTEST_CONFIG=-C Release"
-ctest --test-dir "%BUILD_DIR%" --output-on-failure %CTEST_CONFIG% %2 %3 %4 %5 %6 %7 %8 %9
+if not "%~1"=="" shift
+set "CTEST_EXTRA="
+:fwd
+if "%~1"=="" goto run_ctest
+set "CTEST_EXTRA=%CTEST_EXTRA% %1"
+shift
+goto fwd
+:run_ctest
+ctest --test-dir "%BUILD_DIR%" --output-on-failure %CTEST_CONFIG% %CTEST_EXTRA%
 exit /b %ERRORLEVEL%

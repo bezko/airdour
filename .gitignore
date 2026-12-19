@@ -150,12 +150,9 @@ waf3-*
 /local
 
 # Windows-native MSVC local build / vcpkg
-/build-win64/
 /build-win64-*/
-/build-win64-logs/
 /build-ninja-ui/
 /build-ninja-engine/
-/build-ninja-deps/
 /build-win32-vst2-bridge/
 /tools/win-native/vcpkg_installed/
 

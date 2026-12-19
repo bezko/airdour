@@ -43,8 +43,6 @@ if(MSVC)
     $<$<BOOL:${AIRDOUR_WARNINGS_AS_ERRORS}>:/WX>
   )
 endif()
-# Applies to every target defined below (probes + shell) in this directory.
-link_libraries(airdour_msvc_options)
 
 # Multi-config (VS) + vcpkg: map Release consumers onto RelWithDebInfo/Release imported locs.
 set(CMAKE_MAP_IMPORTED_CONFIG_RELEASE RelWithDebInfo Release MinSizeRel "")
@@ -89,6 +87,7 @@ if(AIRDOUR_BUILD_WASAPI_IO_SMOKE)
     UNICODE
     _UNICODE
   )
+  target_link_libraries(wasapi_io_smoke PRIVATE airdour_msvc_options)
   target_link_libraries(wasapi_io_smoke PUBLIC ole32 winmm uuid avrt)
   set_target_properties(wasapi_io_smoke PROPERTIES
     OUTPUT_NAME "airdour_wasapi_io"
@@ -98,8 +97,8 @@ if(AIRDOUR_BUILD_WASAPI_IO_SMOKE)
 endif()
 
 # --- Minimal Win32 + Direct2D + DirectWrite GUI shell (no GTK2) ---
-option(AIRDOUR_WIN_SHELL_WITH_ENGINE "Link airdour_win_shell against waf-built libardour (laptop)" OFF)
-set(AIRDOUR_WAF_BUILD_DIR "${AIRDOUR_SRC_ROOT}/build" CACHE PATH "waf build dir with ardour.lib / backends")
+option(AIRDOUR_WIN_SHELL_WITH_ENGINE "Link airdour_win_shell against waf-built libardour" OFF)
+set(AIRDOUR_WAF_BUILD_DIR "${AIRDOUR_SRC_ROOT}/build-rel" CACHE PATH "waf build dir with ardour.lib / backends")
 
 if(AIRDOUR_BUILD_WIN_SHELL)
   add_executable(airdour_win_shell
@@ -140,6 +139,7 @@ if(AIRDOUR_BUILD_WIN_SHELL)
     _CRT_SECURE_NO_WARNINGS
   )
   target_link_libraries(airdour_win_shell PRIVATE
+    airdour_msvc_options
     d2d1
     dwrite
     user32
@@ -388,7 +388,7 @@ if(AIRDOUR_BUILD_VST2_BRIDGE_X86)
   target_compile_definitions(ardour-vst2-bridge-x86 PRIVATE
     UNICODE _UNICODE PLATFORM_WINDOWS=1
   )
-  target_link_libraries(ardour-vst2-bridge-x86 PRIVATE user32)
+  target_link_libraries(ardour-vst2-bridge-x86 PRIVATE airdour_msvc_options user32)
   # wmain, same as airdour_win_shell. MSVC links that entry with no extra
   # flag. MinGW does not, and -municode must stay on this target: applied
   # globally it breaks CMake's compiler test (a plain main).
