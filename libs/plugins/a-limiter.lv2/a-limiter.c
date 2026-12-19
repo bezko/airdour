@@ -39,7 +39,6 @@ typedef struct {
 	float* input;
 	float* output;
 	float  srate;
-	float  env;
 	float  gain;
 } ALimiter;
 
@@ -57,7 +56,6 @@ instantiate (const LV2_Descriptor* descriptor,
 		return NULL;
 	}
 	self->srate = (float)rate;
-	self->env = 0.f;
 	self->gain = 1.f;
 	return (LV2_Handle)self;
 }
@@ -89,7 +87,6 @@ static void
 activate (LV2_Handle instance)
 {
 	ALimiter* self = (ALimiter*)instance;
-	self->env = 0.f;
 	self->gain = 1.f;
 }
 
@@ -127,9 +124,7 @@ run (LV2_Handle instance, uint32_t n_samples)
 		release_ms = 2000.f;
 	}
 	const float rel_coeff = expf (-1000.f / (release_ms * self->srate));
-	const float atk_coeff = expf (-1000.f / (0.5f * self->srate)); /* ~0.5 ms attack */
 
-	float env = self->env;
 	float gain = self->gain;
 
 	for (uint32_t i = 0; i < n_samples; ++i) {
@@ -143,26 +138,18 @@ run (LV2_Handle instance, uint32_t n_samples)
 		}
 
 		float absx = fabsf (x);
-		if (absx > env) {
-			env = atk_coeff * env + (1.f - atk_coeff) * absx;
-		} else {
-			env = rel_coeff * env + (1.f - rel_coeff) * absx;
-		}
-
 		float target = 1.f;
-		if (env > ceiling && env > 1.0e-12f) {
-			target = ceiling / env;
+		if (absx > ceiling && absx > 1.0e-12f) {
+			target = ceiling / absx;
 		}
-		/* Smooth gain changes with release for drops, attack for rises. */
 		if (target < gain) {
-			gain = atk_coeff * gain + (1.f - atk_coeff) * target;
+			gain = target;
 		} else {
 			gain = rel_coeff * gain + (1.f - rel_coeff) * target;
 		}
 		out[i] = x * gain;
 	}
 
-	self->env = env;
 	self->gain = gain;
 }
 
