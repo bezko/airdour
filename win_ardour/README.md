@@ -15,66 +15,37 @@
 
 ## Build
 
+Presets live in `cmake\win64\CMakePresets.json` (`ui`, `engine`; Ninja + Release). Run from a VS Developer prompt.
+
 ### UI-only (no libardour)
 
 ```bat
-cmake -S cmake\win64 -B build-win64-gui -G "Visual Studio 17 2022" -A x64 -DAIRDOUR_BUILD_WIN_SHELL=ON
-cmake --build build-win64-gui --config Release --target airdour_win_shell
-build-win64-gui\artifacts\Release\airdour_win_shell.exe --timeout 3 --no-engine
+cd cmake\win64
+cmake --preset ui
+cmake --build --preset ui
+cd ..\..
+build-ninja-ui\artifacts\airdour_win_shell.exe --timeout 3 --no-engine
 ```
 
-### With engine (laptop)
-
-### Release engine (laptop perf path)
+### With engine
 
 ```bat
 tools\win-native\configure-waf-release.cmd
 tools\win-native\build-waf-release.cmd
-cmake -S cmake\win64 -B build-win64-gui-engine-rel -G "Visual Studio 17 2022" -A x64 ^
-  -DAIRDOUR_BUILD_WIN_SHELL=ON -DAIRDOUR_WIN_SHELL_WITH_ENGINE=ON ^
-  -DAIRDOUR_WAF_BUILD_DIR=%CD%\build-rel
-cmake --build build-win64-gui-engine-rel --config Release --target airdour_win_shell
-win_ardour\run-engine-shell-release.bat --timeout 6 --backend WASAPI --smoke-perf
+cd cmake\win64
+cmake --preset engine
+cmake --build --preset engine
+cd ..\..
 ```
 
-Uses `build-rel/` (`/MD /O2`).
+Uses `build-rel/` (`/MD /O2`). Output: `build-ninja-engine\artifacts\airdour_win_shell.exe`.
 
-### Debug engine (laptop)
-
-Requires existing waf MSVC build under `build/` (Debug `/MDd` libs), including **panner** DLLs:
+**Do not double-click the exe alone** — without PATH you get missing vcpkg / backend DLLs. Prefer the launcher:
 
 ```bat
-python waf build --targets=libardour,libardour_pan1in2out,libardour_pan2in2out,libardour_panvbap,libardour_panbalance
-mkdir build\libs\ardour\panners 2>nul
-copy /Y build\libs\panners\1in2out\pan1in2out.dll build\libs\ardour\panners\
-copy /Y build\libs\panners\2in2out\pan2in2out.dll build\libs\ardour\panners\
-copy /Y build\libs\panners\stereobalance\panbalance.dll build\libs\ardour\panners\
-copy /Y build\libs\panners\vbap\panvbap.dll build\libs\ardour\panners\
-```
-
-```bat
-cmake -S cmake\win64 -B build-win64-gui-engine -G "Visual Studio 17 2022" -A x64 ^
-  -DAIRDOUR_BUILD_WIN_SHELL=ON -DAIRDOUR_WIN_SHELL_WITH_ENGINE=ON ^
-  -DAIRDOUR_WAF_BUILD_DIR=%CD%\build
-cmake --build build-win64-gui-engine --config Debug --target airdour_win_shell
-```
-
-**Do not double-click the exe alone** — without PATH you get `ptformat.dll was not found` (and other waf DLLs). Prefer the launcher:
-
-```bat
-win_ardour\run-engine-shell.bat --timeout 3 --backend Dummy
-win_ardour\run-engine-shell.bat --timeout 3 --backend WASAPI
-win_ardour\run-engine-shell.bat
-```
-
-Or set PATH yourself (include **`build\libs\ptformat`**):
-
-```bat
-set PATH=%CD%\tools\win-native\vcpkg_installed\x64-windows\debug\bin;%CD%\tools\win-native\vcpkg_installed\x64-windows\bin;%CD%\build\libs\pbd;%CD%\build\libs\temporal;%CD%\build\libs\midi++2;%CD%\build\libs\evoral;%CD%\build\libs\ardour;%CD%\build\libs\audiographer;%CD%\build\libs\ptformat;%CD%\build\libs\ctrl-interface\control_protocol;%CD%\build\libs\backends\dummy;%CD%\build\libs\backends\wasapi;%CD%\build\libs\ardour\panners;%PATH%
-set ARDOUR_BACKEND_PATH=%CD%\build\libs\backends\dummy;%CD%\build\libs\backends\wasapi
-set ARDOUR_DLL_PATH=%CD%\build\libs\ardour
-build-win64-gui-engine\artifacts\Debug\airdour_win_shell.exe --timeout 3 --backend Dummy
-build-win64-gui-engine\artifacts\Debug\airdour_win_shell.exe --timeout 3 --backend WASAPI
+win_ardour\run-engine-shell-release.bat --timeout 3 --backend Dummy
+win_ardour\run-engine-shell-release.bat --timeout 3 --backend WASAPI
+win_ardour\run-engine-shell-release.bat
 ```
 
 Engine builds also **copy** `ptformat.dll` / `ardour.dll` / … next to the exe on POST_BUILD (still need vcpkg + VsDevCmd CRT on PATH).
@@ -112,13 +83,13 @@ Default: create a minimal unnamed Session with **3 empty audio tracks** + **MIDI
 | `AIRDOUR_SMOKE_VST2_32` | Path to an i386 VST2 DLL for `--smoke-vst2-bridge` (unset = soft PASS unless `AIRDOUR_REQUIRE_PLUGINS`; set but missing/not-i386 = hard FAIL) |
 
 **MIDI / audible path:**
-- **Soft synth:** ACE Reasonable Synth LV2 on MIDI 1 → master → Dummy/WASAPI (no MIDI HW needed). Helper: `win_ardour\ensure-reasonable-synth.bat`.
+- **Soft synth:** ACE Reasonable Synth LV2 on MIDI 1 → master → Dummy/WASAPI (no MIDI HW needed).
 - **Multi-MIDI:** `--smoke-midi-multi` ensures ≥2 MIDI tracks; click a MIDI mixer strip to make it active; piano gutter shows C octave labels; viewport scrolls via Ctrl+Alt+wheel (full 0–127).
 - **VST3 / VST2 instruments:** `--smoke-vst3-instrument` / `--smoke-vst2-instrument` attach catalog instruments onto the active MIDI track (soft PASS when catalog empty). Prefs → plugin browser tabs (VST3 / VST2); Shift+click catalog row = instrument, click = insert FX / rack. **VST2-32 instruments** use the same OOP bridge with MIDI → `effProcessEvents`.
 - Live MIDI **capture** still needs a MIDI input (USB / loopMIDI). GS Wavetable is optional; soft-synth is the default hear-path.
 
 **Audio FX (insert rack, no GTK plugin UI):**
-- **ACE Reverb** LV2 inserted pre-fader on Audio 1 at Session create (and via Mixer **+ FX** / Prefs ACE button / `--smoke-plugin`). Helper: `win_ardour\ensure-a-reverb.bat`.
+- **ACE Reverb** LV2 inserted pre-fader on Audio 1 at Session create (and via Mixer **+ FX** / Prefs ACE button / `--smoke-plugin`).
 - Mixer: click FX label to **bypass**/enable; drag param chips under it. Ctrl+click cycles rack slots (`name ·2/3`). No LV2/VST GUI.
 - **Insert rack:** `--smoke-fx-chain` exercises per-track + master rack slots (`insert_rack_slot` / `insert_master_rack_slot`). VST2/VST3 inserts target the rack’s track index.
 - **VST3** DSP scan/load via libardour (`VST3_SUPPORT`); `--smoke-vst3` inserts on Audio 2. Catalog/params raised to 64 / 12.
@@ -136,7 +107,7 @@ Backend realtime thread: audio only. Do not call D2D from the process callback.
 
 ## Portable zip (no source tree)
 
-Default packaged artifact is **MSVC Release** (`build-rel` + `build-win64-gui-engine-rel`):
+Default packaged artifact is **MSVC Release** (`build-rel` + `build-ninja-engine`):
 
 ```bat
 powershell -File tools\win-native\ci\Package-WinShell-Portable.ps1 -RepoRoot %CD% -OutDir dist -Version local -Mode Engine -Config Release

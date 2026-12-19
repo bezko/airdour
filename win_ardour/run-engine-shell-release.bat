@@ -8,15 +8,11 @@ if not defined VCPKG_INSTALLED_DIR set "VCPKG_INSTALLED_DIR=%ROOT%\tools\win-nat
 set "VCPKG=%VCPKG_INSTALLED_DIR%\x64-windows"
 if not defined AIRDOUR_WAF_BUILD_DIR set "AIRDOUR_WAF_BUILD_DIR=%ROOT%\build-rel"
 set "WAF=%AIRDOUR_WAF_BUILD_DIR%\libs"
-set "EXE=%ROOT%\build-win64-gui-engine-rel\artifacts\Release\airdour_win_shell.exe"
-if not exist "%EXE%" if exist "%ROOT%\build-ninja-engine\artifacts\airdour_win_shell.exe" (
-  set "EXE=%ROOT%\build-ninja-engine\artifacts\airdour_win_shell.exe"
-)
+set "EXE=%ROOT%\build-ninja-engine\artifacts\airdour_win_shell.exe"
 
 if not exist "%EXE%" (
-  echo Missing airdour_win_shell.exe
-  echo Build: cmake --preset engine ^(in cmake\win64^) or
-  echo        cmake --build build-win64-gui-engine-rel --config Release --target airdour_win_shell
+  echo Missing %EXE%
+  echo Build: cmake --preset engine ^&^& cmake --build --preset engine  ^(from cmake\win64^)
   exit /b 1
 )
 
