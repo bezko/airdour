@@ -29,10 +29,10 @@ public:
 	static constexpr float  kDefaultSpanSec = 8.f;
 	/** Screen fraction where playhead sits while following transport. */
 	static constexpr float  kFollowFrac = 0.28f;
-	/* Selection marquee wash/edge opacities (smoke-selection-marquee-tint). */
+	/* Selection marquee wash/edge opacities. */
 	static constexpr float kSelWashOp      = 0.40f;
 	static constexpr float kSelEdgeOp      = 0.95f;
-	/* Muted cue: dimmer wash + stronger edge + hatch (smoke-selection-mute-wash). */
+	/* Muted cue: dimmer wash + stronger edge + hatch. */
 	static constexpr float kSelMutedWashOp   = 0.12f;
 	static constexpr float kSelMutedEdgeOp   = 0.70f;
 	static constexpr float kSelMutedHatchOp  = 0.38f;
