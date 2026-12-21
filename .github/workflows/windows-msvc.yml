@@ -77,7 +77,7 @@ jobs:
           arch: x64
 
       - name: Setup CMake
-        uses: lukka/get-cmake@latest
+        uses: lukka/get-cmake@v4.5.1
 
       - name: Configure (preset ui)
         run: cmake --preset ui
