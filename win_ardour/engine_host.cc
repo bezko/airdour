@@ -4196,6 +4196,21 @@ wait_until (std::function<bool ()> pred, int timeout_ms = 400)
 	return pred ();
 }
 
+/** How long to poll for a change queued with Session::set_control ().
+ *
+ * The audio process thread applies the change on one of its next cycles,
+ * once the butler has no pending non-realtime work. On a loaded host (a CI
+ * runner just after a build: plugin DLL loads, graph rebuilds) that can take
+ * well over 300 ms, so wait far longer than the healthy-path latency before
+ * reporting the change as lost. A stopped engine has no process thread to
+ * apply anything, so keep that case brief (UI callers must not stall).
+ */
+static int
+rt_apply_timeout_ms ()
+{
+	return AudioEngine::instance ()->running () ? 3000 : 300;
+}
+
 void
 EngineHost::refresh_record_flags ()
 {
@@ -4249,7 +4264,8 @@ EngineHost::set_track_armed (int track, bool armed)
 		wait_until ([&] () {
 			refresh_record_flags ();
 			return _snap.track_armed[track] == armed;
-		}, 400);
+		},
+			    rt_apply_timeout_ms ());
 		_impl->tracks[track]->rec_enable_control ()->set_value (
 			armed ? 1.0 : 0.0, Controllable::UseGroup);
 		/* Mirror peers after UseGroup propagation. */
@@ -4528,7 +4544,8 @@ EngineHost::set_track_monitor_choice (int track, int choice_0_auto_1_in_2_disk)
 		wait_until ([&] () {
 			refresh_monitor_choice_flags ();
 			return _snap.track_monitor_choice[track] == choice_0_auto_1_in_2_disk;
-		}, 400);
+		},
+			    rt_apply_timeout_ms ());
 		refresh_monitor_choice_flags ();
 		const char* name = (mc == MonitorInput) ? "Input"
 		                 : (mc == MonitorDisk) ? "Disk" : "Auto";
@@ -5524,7 +5541,8 @@ EngineHost::set_track_solo_isolated (int track, bool isolated)
 		wait_until ([&] () {
 			refresh_solo_isolate_flags ();
 			return _snap.track_solo_isolated[track] == isolated;
-		}, 400);
+		},
+			    rt_apply_timeout_ms ());
 		refresh_solo_isolate_flags ();
 		std::fprintf (stderr, "airdour_win_shell: Audio %d solo-isolate=%d\n",
 		              track + 1, isolated ? 1 : 0);
@@ -5672,7 +5690,8 @@ EngineHost::set_track_trim (int track, float linear)
 		wait_until ([&] () {
 			refresh_trim_flags ();
 			return std::fabs (_snap.track_trim[track] - c) < 0.02f;
-		}, 400);
+		},
+			    rt_apply_timeout_ms ());
 		refresh_trim_flags ();
 		std::fprintf (stderr, "airdour_win_shell: Audio %d trim=%.3f (%.1f dB)\n",
 		              track + 1, _snap.track_trim[track],
@@ -5789,7 +5808,8 @@ EngineHost::set_track_solo_safe (int track, bool safe)
 		wait_until ([&] () {
 			refresh_solo_safe_flags ();
 			return _snap.track_solo_safe[track] == safe;
-		}, 400);
+		},
+			    rt_apply_timeout_ms ());
 		refresh_solo_safe_flags ();
 		std::fprintf (stderr, "airdour_win_shell: Audio %d solo-safe=%d\n",
 		              track + 1, safe ? 1 : 0);
@@ -6254,11 +6274,12 @@ EngineHost::set_track_pan (int track, float pan_0_1)
 			return false;
 		}
 		_impl->session->set_control (pan, (double)pan_0_1, Controllable::NoGroup);
-		/* Pan is usually immediate; poll briefly for RT paths. */
+		/* Pan is usually immediate; poll for the RT path. */
 		wait_until ([&] () {
 			refresh_pan_flags ();
 			return std::fabs (_snap.track_pan[track] - pan_0_1) < 0.02f;
-		}, 300);
+		},
+			    rt_apply_timeout_ms ());
 		_snap.detail = L"track pan set";
 		return std::fabs (_snap.track_pan[track] - pan_0_1) < 0.02f;
 	} catch (...) {
@@ -6427,7 +6448,8 @@ EngineHost::set_track_pan_width (int track, float width_m1_to_1)
 			refresh_pan_flags ();
 			return _snap.track_pan_width_ok[track]
 			    && std::fabs (_snap.track_pan_width[track] - width_m1_to_1) < 0.05f;
-		}, 300);
+		},
+			    rt_apply_timeout_ms ());
 		_snap.detail = L"track pan width set";
 		return _snap.track_pan_width_ok[track]
 		    && std::fabs (_snap.track_pan_width[track] - width_m1_to_1) < 0.05f;
@@ -6920,7 +6942,8 @@ EngineHost::set_track_send (int track, float send_0_1)
 		wait_until ([&] () {
 			refresh_send_flags ();
 			return std::fabs (_snap.track_send[track] - send_0_1) < 0.02f;
-		}, 300);
+		},
+			    rt_apply_timeout_ms ());
 		_snap.detail = L"track send set";
 		return std::fabs (_snap.track_send[track] - send_0_1) < 0.02f;
 	} catch (...) {
@@ -7525,7 +7548,8 @@ EngineHost::set_aux_return (float gain_0_1)
 		wait_until ([&] () {
 			refresh_send_flags ();
 			return std::fabs (_snap.aux_return - gain_0_1) < 0.02f;
-		}, 300);
+		},
+			    rt_apply_timeout_ms ());
 		_snap.detail = L"aux return set";
 		return std::fabs (_snap.aux_return - gain_0_1) < 0.02f;
 	} catch (...) {
@@ -7603,7 +7627,8 @@ EngineHost::set_track_send_pan (int track, float pan_0_1)
 			refresh_send_flags ();
 			return _snap.track_send_pan_ok[track]
 			    && std::fabs (_snap.track_send_pan[track] - pan_0_1) < 0.02f;
-		}, 300);
+		},
+			    rt_apply_timeout_ms ());
 		_snap.detail = L"track send pan set";
 		return _snap.track_send_pan_ok[track]
 		    && std::fabs (_snap.track_send_pan[track] - pan_0_1) < 0.02f;
@@ -41251,5 +41276,3 @@ EngineHost::fill_track_waveform (int track,
 }
 
 #endif
-
-
