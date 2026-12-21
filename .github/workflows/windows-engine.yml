@@ -51,8 +51,14 @@ jobs:
 
       # Waf discovers MSVC via its own vcvarsall probe. Do not preload
       # ilammy/msvc-dev-cmd first — that balloons PATH and the probe exits 255.
+      # /Z7 and /DEBUG add CodeView to the Release engine (PDB next to every
+      # DLL) so a crashed smoke test below can be traced to source lines.
       - name: Configure waf engine (Release, MSVC)
         shell: cmd
+        env:
+          CXXFLAGS: /Z7
+          CFLAGS: /Z7
+          LINKFLAGS: /DEBUG
         run: tools\win-native\configure-waf-release.cmd build-rel
 
       - name: Build waf engine
@@ -67,6 +73,10 @@ jobs:
       - name: Configure engine shell (preset)
         shell: pwsh
         working-directory: cmake/win64
+        env:
+          CXXFLAGS: /Zi
+          CFLAGS: /Zi
+          LDFLAGS: /DEBUG
         run: cmake --preset engine
 
       - name: Build engine shell
@@ -78,6 +88,38 @@ jobs:
         shell: pwsh
         working-directory: cmake/win64
         run: ctest --preset engine
+
+      # A smoke test that dies with an access violation only reports an exit
+      # code. Build the small dbghelp debugger in ci/crash-backtrace.cc and
+      # rerun every smoke test under it: a crash prints a symbolized stack
+      # with file:line from the PDBs built above; a clean run prints nothing.
+      - name: Backtrace a crashed smoke test
+        if: failure()
+        continue-on-error: true
+        shell: pwsh
+        working-directory: cmake/win64
+        run: |
+          $root = (Resolve-Path ..\..).Path
+          $exe = Get-ChildItem -Path "$root\build-ninja-engine" -Recurse -Filter airdour_win_shell.exe | Select-Object -First 1
+          if (-not $exe) { Write-Host 'airdour_win_shell.exe not found'; exit 0 }
+          if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) { Write-Host 'cl.exe not on PATH; no backtrace'; exit 0 }
+          $bt = Join-Path $env:RUNNER_TEMP 'crash-backtrace.exe'
+          Push-Location $env:RUNNER_TEMP
+          cl /nologo /EHsc /O2 /W3 /std:c++17 "$root\tools\win-native\ci\crash-backtrace.cc" "/Fe:$bt" /link dbghelp.lib | Out-Host
+          Pop-Location
+          if (-not (Test-Path $bt)) { Write-Host 'crash-backtrace build failed; no backtrace'; exit 0 }
+          $env:PATH = "$root\tools\win-native\vcpkg_installed\x64-windows\bin;$env:PATH"
+          $env:ARDOUR_DLL_PATH = "$root\build-rel\libs\ardour"
+          $env:ARDOUR_BACKEND_PATH = "$root\build-rel\libs\backends\dummy;$root\build-rel\libs\backends\wasapi"
+          # Same flags as the CTest definitions in CMakeLists.txt; --timeout exits 0 on success.
+          $smokes = ctest --preset engine -N 2>&1 | Select-String -Pattern 'shell_engine_(?<flag>[\w-]+)' | ForEach-Object { $_.Matches[0].Groups['flag'].Value }
+          Write-Host "=== crash-backtrace: rerunning $($smokes.Count) engine smokes and the UI smoke ==="
+          foreach ($s in @('ui') + $smokes) {
+            $flag = if ($s -eq 'ui') { '--no-engine' } else { "--smoke-$s" }
+            Write-Host "--- $flag ---"
+            & $bt $exe.FullName $flag --timeout 3 2>&1 | ForEach-Object { "$($_)" }
+          }
+          exit 0
 
       - name: Write BUILD_STATUS
         shell: pwsh
