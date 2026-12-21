@@ -295,8 +295,6 @@ AudioRegionView::~AudioRegionView ()
 {
 	in_destructor = true;
 
-	RegionViewGoingAway (this); /* EMIT_SIGNAL */
-
 	for (vector<ScopedConnection*>::iterator i = _data_ready_connections.begin(); i != _data_ready_connections.end(); ++i) {
 		delete *i;
 	}
@@ -305,6 +303,8 @@ AudioRegionView::~AudioRegionView ()
 	for (list<std::pair<samplepos_t, ArdourCanvas::Line*> >::iterator i = feature_lines.begin(); i != feature_lines.end(); ++i) {
 		delete ((*i).second);
 	}
+
+	RegionViewGoingAway (this); /* EMIT_SIGNAL */
 
 	/* all waveviews etc will be destroyed when the group is destroyed */
 }
@@ -344,7 +344,7 @@ AudioRegionView::region_changed (const PropertyChange& what_changed)
 	if (what_changed.contains (ARDOUR::Properties::envelope_active)) {
 		envelope_active_changed ();
 	}
-	if (what_changed.contains (ARDOUR::Properties::valid_transients)) {
+	if (what_changed.contains (ARDOUR::Properties::valid_transients) || what_changed.contains (ARDOUR::Properties::user_transients)) {
 		transients_changed ();
 	}
 }
@@ -401,6 +401,10 @@ AudioRegionView::get_fill_color () const
 		c = UIConfiguration::instance().color (fill_color_name);
 	} else {
 		c = fill_color;
+	}
+
+	if (_region->transient ()) {
+		c = UINT_RGBA_CHANGE_A(UIConfiguration::instance().color ("neutral:foreground"), 0x60);
 	}
 
 	if (opaque && ( !_dragging && !_region->muted () )) {
@@ -521,7 +525,7 @@ AudioRegionView::reset_width_dependent_items (double pixel_width)
 	_region->transients (analysis_features);
 
 	if (feature_lines.size () != analysis_features.size ()) {
-		// AudioRegionView::transients_changed () will pick up on this
+		transients_changed ();
 		return;
 	}
 
@@ -1780,6 +1784,10 @@ AudioRegionView::set_some_waveform_colors (vector<ArdourWaveView::WaveView*>& wa
 	} else if (!_region->opaque() && trackview.layer_display () != Stacked) {
 		outline = UINT_RGBA_CHANGE_A(outline, 0x80);
 		fill = UINT_RGBA_CHANGE_A(UIConfiguration::instance().color ("waveform fill"), 0x80);
+	}
+
+	if (_region->transient ()) {
+		fill = UINT_RGBA_CHANGE_A(fill, 0x40);
 	}
 
 	/* recorded region, override to red */

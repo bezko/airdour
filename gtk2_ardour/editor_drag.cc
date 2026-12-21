@@ -1932,7 +1932,7 @@ RegionMoveDrag::finished_copy (bool const changed_position, bool const changed_t
 
 	/* Ripple marks & ranges if appropriate */
 
-	if (_editor.should_ripple_all () && _primary->region ()->playlist ()) {
+	if (_editor.should_ripple_all () && primary_playlist) {
 		_editor.ripple_marks (primary_playlist, extent_min, extent_min.distance (extent_max));
 	}
 
@@ -5232,14 +5232,18 @@ FeatureLineDrag::motion (GdkEvent*, bool)
 void
 FeatureLineDrag::finished (GdkEvent*, bool)
 {
+	editing_context.begin_reversible_command (X_("move transient"));
 	_arv = reinterpret_cast<AudioRegionView*> (_item->get_data ("regionview"));
+	_arv->region()->clear_changes ();
 	_arv->update_transient (_before, _before);
+	editing_context.add_command (new StatefulDiffCommand (_arv->region()));
+	editing_context.commit_reversible_command ();
 }
 
 void
 FeatureLineDrag::aborted (bool)
 {
-	//_line->reset ();
+	_arv->region_changed (ARDOUR::Properties::valid_transients);
 }
 
 RubberbandSelectDrag::RubberbandSelectDrag (EditingContext& ec, ArdourCanvas::Item* i, std::function<bool(GdkEvent*,timepos_t const &)> cf)
