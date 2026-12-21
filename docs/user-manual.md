@@ -1,12 +1,12 @@
 ---
 layout: manual
 title: User manual
-description: "Feature-by-feature guide to Airdour 0.1.0 alpha: workspace, transport, menus, editor, piano roll, mixer, plug-ins, metering, sessions, shortcuts and the command line."
+description: "Feature-by-feature guide to Airdour 0.1.2 alpha: workspace, transport, menus, editor, piano roll, mixer, plug-ins, metering, sessions, shortcuts and the command line."
 ---
 
 # Airdour — User Manual
 
-**Airdour 0.1.0 (alpha)** — a Windows-native digital audio workstation built on the
+**Airdour 0.1.2 (alpha)** — a Windows-native digital audio workstation built on the
 Ardour 9 audio engine, with a Direct2D user interface and a WASAPI backend.
 
 This manual walks through every part of the application as it appears on screen: the
@@ -186,7 +186,7 @@ theme and DPI scaling.
 
 ![Edit menu](user-manual-images/fig-10-menu-edit.png)
 
-*Figure 5 — Edit menu.*
+*Figure 4 — Edit menu.*
 
 `Undo` (`Ctrl+Z`), `Redo` (`Ctrl+Y`), `Delete Selection` (`Del`), `Split at
 Playhead` (`S`), `Apply Crossfade` (`F`), `Consolidate` (`B`) and `Toggle Snap`
@@ -197,7 +197,7 @@ the History panel of the mixer.
 
 ![Track menu](user-manual-images/fig-11-menu-track.png)
 
-*Figure 6 — Track menu.*
+*Figure 5 — Track menu.*
 
 `Add Audio Track`, `Add MIDI Track`, `Remove Track`, `Move Track Left`, `Move Track
 Right` and `Rename Track…` (`F2` renames the focused track).
@@ -206,7 +206,7 @@ Right` and `Rename Track…` (`F2` renames the focused track).
 
 ![View menu](user-manual-images/fig-12-menu-view.png)
 
-*Figure 7 — View menu.*
+*Figure 6 — View menu.*
 
 `Zoom to Session`, `Fit All Regions`, `Keyboard Help` (`F1`), `Preferences`
 (`Ctrl+,`) and `About Airdour` (`F3`).
@@ -215,7 +215,7 @@ Right` and `Rename Track…` (`F2` renames the focused track).
 
 ![Plugins menu](user-manual-images/fig-13-menu-plugins.png)
 
-*Figure 8 — Plugins menu.*
+*Figure 7 — Plugins menu.*
 
 Inserts one of the bundled ACE effects on the focused audio track: `Reverb`,
 `Compressor`, `EQ`, `Delay`, `Limiter`, `Gate`.
@@ -224,7 +224,7 @@ Inserts one of the bundled ACE effects on the focused audio track: `Reverb`,
 
 ![About dialog](user-manual-images/fig-16-about.png)
 
-*Figure 9 — **View ▸ About Airdour** (`F3`) shows the build version, the audio and
+*Figure 8 — **View ▸ About Airdour** (`F3`) shows the build version, the audio and
 UI stacks in use, and closes with **Close** or `Esc`.*
 
 ### 5.7 Help
@@ -238,7 +238,7 @@ The Help title has no dropdown; it opens the keyboard overlay directly (see
 
 ![Editor with an imported audio region](user-manual-images/fig-03-editor-waveform.png)
 
-*Figure 10 — the editor after importing audio: waveform lanes on the left, the audio
+*Figure 9 — the editor after importing audio: waveform lanes on the left, the audio
 automation lane under Audio 1, and the MIDI piano roll below the audio tracks.*
 
 ### 6.1 Layout
@@ -280,7 +280,7 @@ ticks follow it.
 
 ![Region detail](user-manual-images/fig-04-waveform-detail.png)
 
-*Figure 11 — an imported region: waveform, selection tint, trim handles at both
+*Figure 10 — an imported region: waveform, selection tint, trim handles at both
 edges, and the fade handles in the top corners.*
 
 Click a region to select it. Selection tints the region, moves the automation lane
@@ -325,7 +325,7 @@ to that track and enables the region commands.
 
 ![Loop range and a marker](user-manual-images/fig-21-loop-markers.png)
 
-*Figure 12 — an 8-bar loop range (amber wash across the lanes) with a marker placed
+*Figure 11 — an 8-bar loop range (amber wash across the lanes) with a marker placed
 at the playhead.*
 
 - `L` toggles the loop range, `P` the punch range.
@@ -343,7 +343,7 @@ at the playhead.*
 
 ![Piano roll](user-manual-images/fig-05-piano-roll.png)
 
-*Figure 13 — the piano roll: note grid on top, velocity lane below it, and the MIDI
+*Figure 12 — the piano roll: note grid on top, velocity lane below it, and the MIDI
 CC lane at the bottom.*
 
 ### 8.1 Drawing and editing notes
@@ -388,7 +388,7 @@ selects every note and `Ctrl+Shift+I` inverts the selection.
 
 ![Step record armed](user-manual-images/fig-22-step-record.png)
 
-*Figure 14 — `F4` arms step recording; the Step button is lit and the status bar
+*Figure 13 — `F4` arms step recording; the Step button is lit and the status bar
 confirms "MIDI step-record on".*
 
 - **Step entry** (`F4`): the typing keyboard becomes a piano that follows the visible
@@ -407,7 +407,7 @@ All four modes report their state on the transport row and in the status bar.
 
 ![Mixer strips](user-manual-images/fig-06-mixer.png)
 
-*Figure 15 — mixer strips with fader, pan, mute/solo/arm, sends, FX slot and peak
+*Figure 14 — mixer strips with fader, pan, mute/solo/arm, sends, FX slot and peak
 meter, next to the History panel and the Monitor section.*
 
 ### 10.1 Channel strip
@@ -428,7 +428,7 @@ meter, next to the History panel and the Monitor section.*
 
 ![Strips with ACE inserts](user-manual-images/fig-23-mixer-inserts.png)
 
-*Figure 16 — five audio strips, each showing its ACE insert (Reverb, Compressor, EQ,
+*Figure 15 — five audio strips, each showing its ACE insert (Reverb, Compressor, EQ,
 Delay, Limiter) and the parameter controls that belong to it.*
 
 Each bundled effect exposes its most important parameters directly on the strip, so
@@ -439,7 +439,7 @@ value; double-clicking it restores the default.
 
 ![History panel](user-manual-images/fig-17-history.png)
 
-*Figure 17 — the History panel lists every undoable transaction; click an entry to
+*Figure 16 — the History panel lists every undoable transaction; click an entry to
 jump straight to that state.*
 
 The panel shows the undo/redo counts, `Undo` and `Redo` buttons and the transaction
@@ -485,8 +485,7 @@ make sound with no external sound font or plug-in.
 Airdour scans the standard VST3 locations (`C:\Program Files\Common Files\VST3`)
 plus anything on `VST3_PATH`.
 
-- Insert: right-click a mixer strip and pick a scanned plug-in, or use
-  **View ▸ Preferences** to browse the catalogue.
+- Insert: use **View ▸ Preferences** to browse the catalogue.
 - Bypass and parameters: use the strip FX row or the status-bar chips
   (`BYP`, `RST`, `×`).
 - Cycling through the catalogue on a strip: `Ctrl+Alt+Shift+,` / `.`.
@@ -507,21 +506,21 @@ master bus. `Shift`+shortcut switches between track and master where applicable.
 
 ![Spectrum analyser](user-manual-images/fig-18-spectrum.png)
 
-*Figure 18 — the spectrum panel labels the source it is analysing; with the transport
+*Figure 17 — the spectrum panel labels the source it is analysing; with the transport
 stopped and the Dummy backend there is no signal to draw.*
 
 ### 12.2 Phase correlation and goniometer (`X` / `Shift+X`)
 
 ![Phase correlation](user-manual-images/fig-19-correlation.png)
 
-*Figure 19 — the correlation meter reads −1…+1 and the goniometer shows the stereo
+*Figure 18 — the correlation meter reads −1…+1 and the goniometer shows the stereo
 field; useful for checking mono compatibility.*
 
 ### 12.3 Loudness (`J` / `Shift+J`)
 
 ![Loudness meter](user-manual-images/fig-20-loudness.png)
 
-*Figure 20 — the LUFS panel shows an ITU-R BS.1770 K-weighted loudness reading for
+*Figure 19 — the LUFS panel shows an ITU-R BS.1770 K-weighted loudness reading for
 the master mix.*
 
 ---
@@ -546,7 +545,7 @@ copy or back it up.
 
 ![Recent sessions drawer](user-manual-images/fig-15-recent.png)
 
-*Figure 21 — the recent-sessions drawer, opened with `Ctrl+Shift+O` or
+*Figure 20 — the recent-sessions drawer, opened with `Ctrl+Shift+O` or
 **File ▸ Recent Sessions**.*
 
 The drawer lists recent session folders, offers **Browse…** for a folder picker and
@@ -565,7 +564,6 @@ waveforms in the editor immediately; the import is a normal undoable transaction
 | Mixdown | `Ctrl+E` | Master bus → 16-bit PCM WAV |
 | Stems | `Alt+Shift+E` | One WAV per track |
 | Selection range | `Alt+E` | WAV of the selected time range |
-| Selection region | — | Export the selected region to its own WAV |
 
 Export runs through the headless `ExportHandler`; no plug-in GUI is involved, so the
 render is sample-accurate and unaffected by window state.
@@ -576,7 +574,7 @@ render is sample-accurate and unaffected by window state.
 
 ![Preferences](user-manual-images/fig-08-prefs.png)
 
-*Figure 22 — the Preferences overlay (**View ▸ Preferences** or `Ctrl+,`).*
+*Figure 21 — the Preferences overlay (**View ▸ Preferences** or `Ctrl+,`).*
 
 | Section | What you can set |
 | --- | --- |
@@ -596,7 +594,7 @@ RC configuration. The WASAPI choice is stored as `wasapi-exclusive`.
 
 ![Keyboard shortcuts overlay](user-manual-images/fig-07-help.png)
 
-*Figure 23 — the in-app shortcut overlay (`F1`, `?` or **View ▸ Keyboard Help**)
+*Figure 22 — the in-app shortcut overlay (`F1`, `?` or **View ▸ Keyboard Help**)
 lists every binding the shell actually handles.*
 
 The overlay is scrollable and grouped by area: Session, Editing, Audio tools,
@@ -639,8 +637,6 @@ Usage: airdour_win_shell.exe [OPTIONS]
 | `--timeout N` | Exit automatically after N seconds with the smoke result as exit code |
 | `--no-engine` | Run the UI alone, without starting the engine |
 | `--no-splash` | Skip the startup splash |
-| `--shot PATH` | Write one PNG of the current frame, then exit |
-| `--shot-after MS` | Delay before that frame is taken (default 1200 ms) |
 
 ### 16.2 Smoke checks
 
@@ -665,7 +661,7 @@ working-set memory, and prints one `PERF` line per window.
 | Variable | Effect |
 | --- | --- |
 | `AIRDOUR_WIN_SHELL_SESSION=0` | Skip the session; stub meters and empty lanes |
-| `AIRDOUR_DLL_PATH` / `ARDOUR_BACKEND_PATH` | Where the engine DLLs and backends live (the launcher sets these) |
+| `ARDOUR_DLL_PATH` / `ARDOUR_BACKEND_PATH` | Where the engine DLLs and backends live (the launcher sets these) |
 | `VST3_PATH` | Extra VST3 search roots |
 | `ARDOUR_PANNER_PATH` | Extra panner search path |
 | `AIRDOUR_WIN_SHELL_DEMO_TONES=1` | Create sine-test regions at session create (prefer Import) |
