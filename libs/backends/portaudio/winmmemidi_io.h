@@ -34,6 +34,21 @@
 
 #include "midi_device_info.h"
 
+static inline std::string
+pname_to_utf8 (const WCHAR* pname)
+{
+	if (!pname) {
+		return std::string ();
+	}
+	int n = WideCharToMultiByte (CP_UTF8, 0, pname, -1, NULL, 0, NULL, NULL);
+	if (n <= 1) {
+		return std::string ();
+	}
+	std::string out (n - 1, '\0');
+	WideCharToMultiByte (CP_UTF8, 0, pname, -1, &out[0], n, NULL, NULL);
+	return out;
+}
+
 namespace ARDOUR {
 
 class WinMMEMidiIO {
