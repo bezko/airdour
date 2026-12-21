@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 import platform as PLATFORM
-from waflib.Build import BuildContext
+from waflib.Build import BuildContext, EnvContext
 import waflib.Utils as Utils
 
 # Fixup OSX 10.5/10.6 builds
@@ -435,7 +435,7 @@ children = [
 ]
 
 # Paths dropped from the default Windows-only product graph (Airdour).
-# Never require libs/tk, gtk2_ardour, or Cairo canvas for win_shell / hardour.
+# Never require libs/tk, gtk2_ardour, or Cairo canvas for win_shell.
 # GUI is Win32+D2D (`win_ardour`); GTK control surfaces need ytk/gtkmm2ext — out.
 _WINDOWS_ONLY_EXCLUDE = set([
         'libs/vfork',
@@ -479,6 +479,9 @@ _WINDOWS_ONLY_EXCLUDE = set([
         # Not release targets. session_utils always links libsuil, which this graph does not build.
         'luasession',
         'session_utils',
+        # win_ardour is the shell. Release --targets and the portable packager omit these.
+        'headless',
+        'libs/plugins/a-fluidsynth.lv2',
         # a-exp links Cairo unconditionally, so the Windows-only graph skips it.
         # a-comp and a-eq draw with Cairo only under LV2_EXTENDED. AIRDOUR_WINDOWS_ONLY
         # does not clear that define; a-comp.c and a-eq.c #undef it locally.
@@ -495,6 +498,11 @@ i18n_children = [
         'libs/gtkmm2ext',
         'libs/tk/ytk',
 ]
+
+def i18n_build_children(bld):
+        if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
+                return [c for c in i18n_children if c not in _WINDOWS_ONLY_EXCLUDE]
+        return i18n_children
 
 def set_compiler_flags (conf,opt):
     #
@@ -1774,36 +1782,48 @@ class _i18n_build_context(BuildContext):
     fun = 'i18n_func'
 
 def i18n_func(bld):
-    bld.recurse (i18n_children)
+    bld.recurse (i18n_build_children(bld))
 
 class _i18n_pot_build_context(BuildContext):
     cmd = 'i18n_pot'
     fun = 'i18n_pot_func'
 
 def i18n_pot_func(bld):
-    bld.recurse (i18n_children)
+    bld.recurse (i18n_build_children(bld))
 
 class _i18n_po_build_context(BuildContext):
     cmd = 'i18n_po'
     fun = 'i18n_po_func'
 
 def i18n_po_func(bld):
-    bld.recurse (i18n_children)
+    bld.recurse (i18n_build_children(bld))
 
 class _i18n_mo_build_context(BuildContext):
     cmd = 'i18n_mo'
     fun = 'i18n_mo_func'
 
 def i18n_mo_func(bld):
-    bld.recurse (i18n_children)
+    bld.recurse (i18n_build_children(bld))
 
 def tarball(bld):
     create_stored_revision()
 
+class _test_context(EnvContext):
+    cmd = 'test'
+    fun = 'test'
+
 def test(bld):
+    if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
+        return
     subprocess.call("gtk2_ardour/artest")
 
+class _help2man_context(EnvContext):
+    cmd = 'help2man'
+    fun = 'help2man'
+
 def help2man(bld):
+    if bld.is_defined('AIRDOUR_WINDOWS_ONLY'):
+        return
     set_version ()
     cmd = "help2man -s 1 -N -o ardour.1 -n Ardour --version-string='Ardour %s' gtk2_ardour/ardev" % PROGRAM_VERSION
     subprocess.call(cmd, shell=True)
