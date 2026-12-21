@@ -9,7 +9,13 @@ def options(opt):
     pass
 
 def configure(conf):
-    pass
+    # libardour uses ControlProtocol but cannot link libardour_cp, which
+    # depends on libardour. GCC emits the class's inline members into every
+    # user; MSVC does not for a dllimport class, so ardour.dll failed to link
+    # (LNK2019 ControlProtocol::device_name). Declare plain linkage for its
+    # users on MSVC; the library itself still exports its API.
+    if conf.env['MSVC_COMPILER']:
+        conf.define ('LIBCONTROLCP_STATIC', 1)
 
 def build(bld):
     if bld.is_defined ('INTERNAL_SHARED_LIBS'):

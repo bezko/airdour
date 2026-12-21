@@ -31,6 +31,8 @@
 
 #ifdef LIBCONTROLCP_DLL_EXPORTS // defined if we are building the libcontrolcp DLL (instead of using it)
     #define LIBCONTROLCP_API LIBCONTROLCP_DLL_EXPORT
+#elif defined(LIBCONTROLCP_STATIC) // plain linkage: MSVC builds cannot import libcontrolcp from libardour
+    #define LIBCONTROLCP_API
 #else
     #define LIBCONTROLCP_API LIBCONTROLCP_DLL_IMPORT
 #endif

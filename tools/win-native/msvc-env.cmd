@@ -69,24 +69,27 @@ set "VCINSTALLDIR="
 set "VCToolsInstallDir="
 set "VCToolsVersion="
 set "VSCMD_VER="
-rem libs/ardour/wscript runs conf.find_program('ml64', var='AS'). Waf consults
-rem AS before searching PATH, so resolve MASM here instead of loading the full
-rem Developer Prompt (which inflates PATH and breaks the waf MSVC probe).
+rem libs/ardour/wscript runs conf.find_program('clang', var='AS') and waf
+rem assembles the GNU-syntax SSE/AVX .s sources with it. Waf consults AS
+rem before searching PATH, so resolve the VS LLVM clang here instead of
+rem loading the full Developer Prompt (which inflates PATH and breaks the
+rem waf MSVC probe). Never point AS at ml64: MASM cannot read those sources.
 set "AS="
-set "ASANY="
+set "CLANG="
 set "VSINSTALL="
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 if exist "%VSWHERE%" (
   for /f "usebackq delims=" %%p in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%p"
 )
-if defined VSINSTALL (
-  for /f "usebackq delims=" %%m in (`where /r "%VSINSTALL%\VC\Tools\MSVC" ml64.exe 2^>nul`) do (
-    set "ASANY=%%m"
-    echo %%m| findstr /i /c:"\Hostx64\x64\" >nul && set "AS=%%m"
-  )
+if defined VSINSTALL if exist "%VSINSTALL%\VC\Tools\Llvm\x64\bin\clang.exe" set "CLANG=%VSINSTALL%\VC\Tools\Llvm\x64\bin\clang.exe"
+if defined VSINSTALL if not defined CLANG if exist "%VSINSTALL%\VC\Tools\Llvm\bin\clang.exe" set "CLANG=%VSINSTALL%\VC\Tools\Llvm\bin\clang.exe"
+if not defined CLANG if exist "%ProgramFiles%\LLVM\bin\clang.exe" set "CLANG=%ProgramFiles%\LLVM\bin\clang.exe"
+if defined CLANG (
+  set "AS=%CLANG%"
+  echo waf-probe assembler: %CLANG%
+) else (
+  echo WARNING: clang.exe not found - waf configure will fail the clang check for the SSE/AVX assembler.
 )
-if not defined AS if defined ASANY set "AS=%ASANY%"
-if defined AS (echo waf-probe MASM: %AS%) else (echo WARNING: ml64.exe not found - waf configure may fail the ml64 check.)
 echo waf-probe PATH length: 
 powershell -NoProfile -Command "Write-Host $env:PATH.Length"
 exit /b 0

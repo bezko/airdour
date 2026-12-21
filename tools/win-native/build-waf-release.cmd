@@ -10,7 +10,16 @@ if errorlevel 1 exit /b %ERRORLEVEL%
 cd /d "%ROOT%"
 set "PKG_CONFIG_PATH=%VCPKG%\lib\pkgconfig"
 REM Build product spine needed by airdour_win_shell + WASAPI + ACE LV2s + panners
-python waf build -o "%WAF_OUT%" -j %NUMBER_OF_PROCESSORS% --targets=libpbd,libtemporal,libmidipp,libevoral,libardour_cp,libardour,dummy_audiobackend,wasapi_audiobackend,a-reverb,reasonablesynth,a-comp,a-eq,a-delay,a-limiter,a-gate,libardour_pan1in2out,libardour_pan2in2out,libardour_panvbap,libardour_panbalance,libaudiographer,libptformat,liblua,libltc
+set "TARGETS=libpbd,libtemporal,libmidipp,libevoral,libardour_cp,libardour,sse_avx_functions"
+rem libardour links the AVX/FMA/AVX-512 function libs through use, but
+rem --targets does not pull dependencies in, and only the libs whose configure
+rem check passed exist (waf stops on a task generator name that does not exist).
+set "FPU_CONFIG=%WAF_OUT%\libs\ardour\libardour-config.h"
+if exist "%FPU_CONFIG%" findstr /C:"#define FPU_AVX_FMA_SUPPORT 1" "%FPU_CONFIG%" >nul && set "TARGETS=%TARGETS%,sse_fma_functions"
+if exist "%FPU_CONFIG%" findstr /C:"#define FPU_AVX512F_SUPPORT 1" "%FPU_CONFIG%" >nul && set "TARGETS=%TARGETS%,avx512f_functions"
+set "TARGETS=%TARGETS%,dummy_audiobackend,wasapi_audiobackend,a-reverb,reasonablesynth,a-comp,a-eq,a-delay,a-limiter,a-gate,libardour_pan1in2out,libardour_pan2in2out,libardour_panvbap,libardour_panbalance,libaudiographer,libptformat,liblua,libltc"
+echo waf targets: %TARGETS%
+python waf build -o "%WAF_OUT%" -j %NUMBER_OF_PROCESSORS% --targets=%TARGETS%
 set "WAF_RC=%ERRORLEVEL%"
 if not "%WAF_RC%"=="0" exit /b %WAF_RC%
 
