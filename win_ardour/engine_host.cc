@@ -47,6 +47,7 @@
 #include "ardour/vca.h"
 #include "ardour/vca_manager.h"
 #include "ardour/monitor_processor.h"
+#include "ardour/control_protocol_manager.h"
 #include "ardour/rc_configuration.h"
 #include "ardour/region.h"
 #include "ardour/region_factory.h"
@@ -3382,6 +3383,13 @@ EngineHost::start ()
 
 	/* Headless-style plugin scan so bundled LV2 instruments are findable. */
 	ARDOUR::init_post_engine (0);
+	/* Upstream ships a system config with an empty <ControlProtocols/> node that
+	 * init_post_engine() hands to the ControlProtocolManager. Nothing loads it
+	 * here (no ARDOUR_CONFIG_PATH), and every new session ends in
+	 * ControlProtocolManager::use_state(), which dereferences that state. */
+	if (!Config->control_protocol_state ()) {
+		ControlProtocolManager::instance ().set_state (XMLNode (ControlProtocolManager::state_node_name), 0);
+	}
 	ensure_plugins_scanned ();
 
 	_started = true;
