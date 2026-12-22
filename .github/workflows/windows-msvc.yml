@@ -3,6 +3,10 @@
 # Product path: AIRDOUR_WINDOWS_ONLY / WASAPI (shared default, optional exclusive).
 # This job compiles the WasapiIO smoke library (Windows SDK only) and
 # configures the cmake/win64 spine.
+#
+# Fast per-PR gate (about one minute): formatting plus the shell-only UI
+# preset. windows-engine.yml builds the real engine (waf libardour + the
+# engine-linked shell) on the self-hosted runner; both must pass.
 
 name: Windows MSVC CI
 
@@ -33,7 +37,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -69,15 +73,17 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
+      # Same vswhere -> VsDevCmd probe msvc-env.cmd uses for waf, exported to
+      # the next steps through GITHUB_ENV (replaces ilammy/msvc-dev-cmd, which
+      # is stuck on the Node 20 action runtime).
       - name: Setup MSVC developer environment
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
+        shell: pwsh
+        run: .\tools\win-native\ci\MsvcDevEnv.ps1 -GitHubEnv
 
       - name: Setup CMake
-        uses: lukka/get-cmake@v4.5.1
+        uses: lukka/get-cmake@v4.5.2
 
       - name: Configure (preset ui)
         run: cmake --preset ui
@@ -108,7 +114,7 @@ jobs:
         shell: pwsh
 
       - name: Upload CI artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: airdour-win64-ci-${{ github.sha }}
           path: |

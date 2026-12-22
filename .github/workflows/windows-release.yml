@@ -37,7 +37,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Derive version
         id: ver
@@ -59,15 +59,15 @@ jobs:
           Write-Host "version=$v prerelease=$pre"
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Setup CMake + Ninja
-        uses: lukka/get-cmake@latest
+        uses: lukka/get-cmake@v4.5.2
 
       - name: Cache vcpkg installed tree
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: tools/win-native/vcpkg_installed
           key: vcpkg-${{ runner.os }}-${{ hashFiles('tools/win-native/vcpkg.json', 'tools/win-native/vcpkg-configuration.json', 'tools/win-native/overlays/**') }}
@@ -80,7 +80,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Install-HeadlessDeps failed: $LASTEXITCODE" }
 
       # Waf discovers MSVC via its own vcvarsall probe. Do not preload
-      # ilammy/msvc-dev-cmd first — that balloons PATH and the probe exits 255.
+      # a developer environment first — that balloons PATH and the probe exits 255.
       - name: Configure waf engine (Release, MSVC)
         shell: cmd
         run: tools\win-native\configure-waf-release.cmd build-rel
@@ -89,10 +89,12 @@ jobs:
         shell: cmd
         run: tools\win-native\build-waf-release.cmd build-rel
 
+      # Same vswhere -> VsDevCmd probe msvc-env.cmd uses for waf, exported to
+      # the next steps through GITHUB_ENV (replaces ilammy/msvc-dev-cmd, which
+      # is stuck on the Node 20 action runtime).
       - name: Setup MSVC developer environment
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
+        shell: pwsh
+        run: .\tools\win-native\ci\MsvcDevEnv.ps1 -GitHubEnv
 
       - name: Configure engine shell (preset)
         shell: pwsh
@@ -229,7 +231,7 @@ jobs:
           }
 
       - name: Upload release artifacts (Actions)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: airdour-${{ steps.ver.outputs.version }}-win64
           path: |
@@ -256,7 +258,7 @@ jobs:
 
       - name: Publish GitHub Release (tags only)
         if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           name: Airdour ${{ steps.ver.outputs.version }} (win64)

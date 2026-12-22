@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$OutFile,
     [Parameter(Mandatory = $true)][string]$GitSha,
     [Parameter(Mandatory = $true)][string]$GitRef,
+    [string]$BuildHost = "windows-2022 (MSVC / Win64)",
     [string]$WasapiSmokePath = "",
     [string]$WinShellPath = ""
 )
@@ -29,7 +30,7 @@ Airdour Windows CI / release artifact status
 ============================================
 git_ref:  $GitRef
 git_sha:  $GitSha
-host:     windows-2022 (MSVC / Win64)
+host:     $BuildHost
 audio:    WASAPI shared (default) + optional exclusive (prefs/env); no DirectSound/ASIO
 gui:      Win32 + Direct2D/DirectWrite (no GTK2)
 product:  AIRDOUR_WINDOWS_ONLY / --windows-only

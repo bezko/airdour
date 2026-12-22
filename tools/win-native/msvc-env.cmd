@@ -3,7 +3,7 @@ rem Shared MSVC + vcpkg environment for Airdour waf builds.
 rem Usage: call msvc-env.cmd [waf-out-dir] [--waf-probe]
 rem
 rem --waf-probe  Short PATH + no VsDevCmd. Waf re-invokes vcvarsall itself;
-rem              stacking that on the already-huge GHA/ilammy PATH makes
+rem              stacking that on the already-huge GitHub Actions / VsDevCmd PATH makes
 rem              waf-print-msvc-*.bat exit 255 ("input line is too long").
 rem
 rem Exports ROOT, VCPKG, WAF_OUT into the caller (setlocal must be in the caller).
