@@ -13,10 +13,12 @@
 # code on a machine with persistent state.
 #
 # Self-hosted runner prerequisites (labels self-hosted, Windows, X64, airdour):
-#   - runner >= 2.327.1 (Node 24 actions) running as a Windows service, PowerShell 7
+#   - runner >= 2.327.1 (Node 24 actions) running as a Windows service
 #   - Visual Studio with the MSVC x64 toolset, MASM and the Clang component
 #     (tools/win-native/msvc-env.cmd resolves both through vswhere); Git for Windows
-#   - setup-python and get-cmake download into the runner tool cache on first use
+#   - no admin setup beyond the runner service: setup-python, get-cmake and a
+#     portable PowerShell 7 (pinned + SHA256-checked) land in the runner tool
+#     cache on first use
 #   - C:\vcpkg-gha is this job's private vcpkg clone (moved to master every run);
 #     C:\vcpkg-binary-cache keeps restored packages between Actions-cache misses
 
@@ -88,6 +90,39 @@ jobs:
           path: tools/win-native/vcpkg_installed
           key: vcpkg-selfhosted-${{ runner.os }}-${{ hashFiles('tools/win-native/vcpkg.json', 'tools/win-native/vcpkg-configuration.json', 'tools/win-native/overlays/**') }}
           restore-keys: vcpkg-selfhosted-${{ runner.os }}-
+
+      # The desktop has no machine-wide PowerShell 7 (that would need an admin
+      # install) and explicit `shell: pwsh` steps do not fall back to Windows
+      # PowerShell 5.1. Keep a portable, hash-checked copy in the runner's tool
+      # cache and put it on PATH for the rest of this job. Idempotent: the
+      # download only happens when the pinned version is missing. Windows
+      # PowerShell 5.1 is always present, hence the shell of this one step.
+      - name: Provision PowerShell 7 (portable, pinned)
+        shell: powershell
+        run: |
+          $version = "7.7.1"
+          $sha256 = "8f4c3878c8da9a5a599c23294fd585ab3c4269a4ec140cf18b7904cdca132a48"
+          $dir = Join-Path $env:RUNNER_TOOL_CACHE "pwsh\$version"
+          $pwsh = Join-Path $dir "pwsh.exe"
+          if (-not (Test-Path $pwsh)) {
+            $ProgressPreference = 'SilentlyContinue'
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            $zip = Join-Path $env:RUNNER_TEMP "PowerShell-$version-win-x64.zip"
+            $url = "https://github.com/PowerShell/PowerShell/releases/download/v$version/PowerShell-$version-win-x64.zip"
+            Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
+            $actual = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $sha256) {
+              Remove-Item $zip -ErrorAction SilentlyContinue
+              throw "PowerShell $version download failed the SHA256 check: $actual"
+            }
+            if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
+            New-Item -ItemType Directory -Force -Path $dir | Out-Null
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            [IO.Compression.ZipFile]::ExtractToDirectory($zip, $dir)
+            Remove-Item $zip
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value $dir
+          & $pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
 
       # The runner keeps its vcpkg clone between runs (GitHub-hosted runners get
       # a fresh one). Move it to the tip so the ports match the hosted jobs.
