@@ -16,7 +16,7 @@
 
 ## Quick smoke (what CI builds)
 
-Run from a VS Developer PowerShell (`ilammy/msvc-dev-cmd` does this in CI):
+Run from a VS Developer PowerShell (CI enters it with `ci\MsvcDevEnv.ps1 -GitHubEnv`):
 
 ```bat
 cd cmake\win64

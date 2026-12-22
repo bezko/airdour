@@ -314,7 +314,8 @@ powershell -File tools\win-native\ci\Package-WinShell-Portable.ps1 -RepoRoot $PW
 [`tools/win-native/installer/airdour.nsi`](tools/win-native/installer/airdour.nsi) is a small [NSIS](https://nsis.sourceforge.io/) script (open source). [`tools/win-native/ci/Package-WinShell-Nsis.ps1`](tools/win-native/ci/Package-WinShell-Nsis.ps1) compiles it into a 64-bit setup executable (`airdour-*-win64-setup.exe`, or `*-setup-ui.exe` for the UI-only shell). The installer copies the portable tree for the current user, adds a Start menu shortcut, and registers an uninstaller. GitHub Actions publishes that setup executable with each tagged Windows release.
 
 ### 3. GitHub Actions CI Matrix
-- [`.github/workflows/windows-msvc.yml`](.github/workflows/windows-msvc.yml): Validates MSVC builds on every pull request using `windows-2022`.
+- [`.github/workflows/windows-msvc.yml`](.github/workflows/windows-msvc.yml): Fast gate on every pull request using `windows-2022`: clang-format and the shell-only UI preset.
+- [`.github/workflows/windows-engine.yml`](.github/workflows/windows-engine.yml): Full engine build (waf `libardour` + the engine-linked shell + smoke tests) on pull requests that touch build inputs, pushes to `master`, weekly, and on demand. Runs on the self-hosted Windows runner (labels `self-hosted, Windows, X64, airdour`).
 - [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml): Triggers automated artifact generation and GitHub Release publication on git tags (`v*`).
 
 ---

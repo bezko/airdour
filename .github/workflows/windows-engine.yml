@@ -1,8 +1,24 @@
-# Airdour — Windows engine-linked shell (manual + weekly)
+# Airdour — Windows engine-linked shell (PR/push gate, manual + weekly)
 #
 # Builds the full native DAW: vcpkg C/C++ deps, waf libardour, then the
-# CMake engine-linked shell, and runs the CTest smoke suite. Heavy (vcpkg +
-# full waf rebuild), so it is not part of per-push CI.
+# CMake engine-linked shell, and runs the CTest smoke suite. windows-msvc.yml
+# only compiles the shell, so this is the gate that catches wscript / libs/
+# breakage before a merge. It needs 14+ minutes on a warm vcpkg cache, so it
+# runs on the self-hosted Windows runner (desktop-mathieu) instead of adding
+# that load to every GitHub-hosted push.
+#
+# Triggers: pull_request and push to master/main that touch build inputs
+# (docs-only changes are skipped), the weekly schedule, and manual dispatch.
+# Fork pull requests never run it: the repo is public and the job executes PR
+# code on a machine with persistent state.
+#
+# Self-hosted runner prerequisites (labels self-hosted, Windows, X64, airdour):
+#   - runner >= 2.327.1 (Node 24 actions) running as a Windows service, PowerShell 7
+#   - Visual Studio with the MSVC x64 toolset, MASM and the Clang component
+#     (tools/win-native/msvc-env.cmd resolves both through vswhere); Git for Windows
+#   - setup-python and get-cmake download into the runner tool cache on first use
+#   - C:\vcpkg-gha is this job's private vcpkg clone (moved to master every run);
+#     C:\vcpkg-binary-cache keeps restored packages between Actions-cache misses
 
 name: Windows Engine Build
 
@@ -10,6 +26,26 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 4 * * 0"
+  pull_request:
+    branches:
+      - master
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "**/*.png"
+      - "index.html"
+      - "LICENSE*"
+  push:
+    branches:
+      - master
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "**/*.png"
+      - "index.html"
+      - "LICENSE*"
 
 permissions:
   contents: read
@@ -20,37 +56,62 @@ concurrency:
 
 jobs:
   engine:
-    name: Engine build + smoke (MSVC x64)
-    runs-on: windows-2022
+    name: Engine build + smoke (MSVC x64, self-hosted)
+    # Never execute fork PR code on the self-hosted machine.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Windows, X64, airdour]
     timeout-minutes: 180
+    env:
+      # The runner's MSVC differs from the windows-2022 image that builds the
+      # releases, so keep this vcpkg tree out of the hosted cache namespace
+      # (windows-release.yml restores vcpkg-Windows-*).
+      VCPKG_JOB_ROOT: C:\vcpkg-gha
+      # vcpkg's own binary cache on the runner machine: an Actions-cache miss
+      # then restores packages instead of rebuilding them (~60 min).
+      VCPKG_BINARY_SOURCES: clear;files,C:\vcpkg-binary-cache,readwrite
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Setup CMake + Ninja
-        uses: lukka/get-cmake@latest
+        uses: lukka/get-cmake@v4.5.2
 
       - name: Cache vcpkg installed tree
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: tools/win-native/vcpkg_installed
-          key: vcpkg-${{ runner.os }}-${{ hashFiles('tools/win-native/vcpkg.json', 'tools/win-native/vcpkg-configuration.json', 'tools/win-native/overlays/**') }}
-          restore-keys: vcpkg-${{ runner.os }}-
+          key: vcpkg-selfhosted-${{ runner.os }}-${{ hashFiles('tools/win-native/vcpkg.json', 'tools/win-native/vcpkg-configuration.json', 'tools/win-native/overlays/**') }}
+          restore-keys: vcpkg-selfhosted-${{ runner.os }}-
+
+      # The runner keeps its vcpkg clone between runs (GitHub-hosted runners get
+      # a fresh one). Move it to the tip so the ports match the hosted jobs.
+      - name: Refresh the runner's vcpkg clone
+        shell: pwsh
+        run: |
+          $root = $env:VCPKG_JOB_ROOT
+          if (Test-Path (Join-Path $root ".git")) {
+            git -C $root fetch --depth 1 origin master
+            if ($LASTEXITCODE -ne 0) { throw "vcpkg fetch failed: $LASTEXITCODE" }
+            git -C $root reset --hard origin/master
+            # A vcpkg.exe bootstrapped from the old tree must not serve the new ports.
+            Remove-Item (Join-Path $root "vcpkg.exe") -ErrorAction SilentlyContinue
+            Write-Host "vcpkg clone reset to $(git -C $root rev-parse --short HEAD)"
+          }
 
       - name: Install headless deps (vcpkg manifest + overlays)
         shell: pwsh
         run: |
-          .\tools\win-native\Install-HeadlessDeps.ps1 -VcpkgRoot C:\vcpkg
+          .\tools\win-native\Install-HeadlessDeps.ps1 -VcpkgRoot $env:VCPKG_JOB_ROOT
           if ($LASTEXITCODE -ne 0) { throw "Install-HeadlessDeps failed: $LASTEXITCODE" }
 
-      # Waf discovers MSVC via its own vcvarsall probe. Do not preload
-      # ilammy/msvc-dev-cmd first — that balloons PATH and the probe exits 255.
+      # Waf discovers MSVC via its own vcvarsall probe. Do not enter the
+      # developer environment first — that balloons PATH and the probe exits 255.
       # /Z7 and /DEBUG add CodeView to the Release engine (PDB next to every
       # DLL) so a crashed smoke test below can be traced to source lines.
       - name: Configure waf engine (Release, MSVC)
@@ -65,10 +126,12 @@ jobs:
         shell: cmd
         run: tools\win-native\build-waf-release.cmd build-rel
 
+      # Same vswhere -> VsDevCmd probe that msvc-env.cmd uses for waf, exported to
+      # the following steps through GITHUB_ENV (replaces ilammy/msvc-dev-cmd,
+      # which is stuck on the Node 20 action runtime).
       - name: Setup MSVC developer environment
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
+        shell: pwsh
+        run: .\tools\win-native\ci\MsvcDevEnv.ps1 -GitHubEnv
 
       - name: Configure engine shell (preset)
         shell: pwsh
@@ -129,10 +192,11 @@ jobs:
             -OutFile build-ninja-engine\BUILD_STATUS.txt `
             -GitSha "${{ github.sha }}" `
             -GitRef "${{ github.ref }}" `
+            -BuildHost "$env:RUNNER_NAME (self-hosted, MSVC / Win64)" `
             -WinShellPath $(if ($gui) { $gui.FullName } else { "" })
 
       - name: Upload engine artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: airdour-win64-engine-${{ github.sha }}
           path: |
