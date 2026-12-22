@@ -20,7 +20,8 @@
 #     portable PowerShell 7 (pinned + SHA256-checked) land in the runner tool
 #     cache on first use
 #   - C:\vcpkg-gha is this job's private vcpkg clone (moved to master every run);
-#     C:\vcpkg-binary-cache keeps restored packages between Actions-cache misses
+#     C:\vcpkg-binary-cache holds the built packages, so a wiped workspace
+#     reinstalls in minutes instead of the ~80 min cold build
 
 name: Windows Engine Build
 
@@ -65,11 +66,11 @@ jobs:
     timeout-minutes: 180
     env:
       # The runner's MSVC differs from the windows-2022 image that builds the
-      # releases, so keep this vcpkg tree out of the hosted cache namespace
-      # (windows-release.yml restores vcpkg-Windows-*).
+      # releases, so this job has its own vcpkg clone and installed tree; it
+      # never touches the hosted release caches (vcpkg-Windows-*).
       VCPKG_JOB_ROOT: C:\vcpkg-gha
-      # vcpkg's own binary cache on the runner machine: an Actions-cache miss
-      # then restores packages instead of rebuilding them (~60 min).
+      # vcpkg's own binary cache on the runner machine: a wiped workspace or a
+      # changed manifest restores packages instead of rebuilding them (~80 min).
       VCPKG_BINARY_SOURCES: clear;files,C:\vcpkg-binary-cache,readwrite
 
     steps:
@@ -83,13 +84,17 @@ jobs:
 
       - name: Setup CMake + Ninja
         uses: lukka/get-cmake@v4.5.2
-
-      - name: Cache vcpkg installed tree
-        uses: actions/cache@v6
         with:
-          path: tools/win-native/vcpkg_installed
-          key: vcpkg-selfhosted-${{ runner.os }}-${{ hashFiles('tools/win-native/vcpkg.json', 'tools/win-native/vcpkg-configuration.json', 'tools/win-native/overlays/**') }}
-          restore-keys: vcpkg-selfhosted-${{ runner.os }}-
+          # Persistent runner: keep CMake/Ninja in the local tool cache instead of
+          # round-tripping the GitHub cache service on every run.
+          useLocalCache: true
+          useCloudCache: false
+
+      # No actions/cache here on purpose: the workspace of this persistent runner
+      # keeps tools/win-native/vcpkg_installed between runs, and VCPKG_BINARY_SOURCES
+      # (above) lets vcpkg restore packages into a fresh workspace in minutes. The
+      # Actions cache would add a tar round-trip that fails on this host: GNU tar
+      # from Git is used, but gzip is not on the runner's PATH (exit code 2).
 
       # The desktop has no machine-wide PowerShell 7 (that would need an admin
       # install) and explicit `shell: pwsh` steps do not fall back to Windows
