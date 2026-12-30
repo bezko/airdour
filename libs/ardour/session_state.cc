@@ -3656,6 +3656,48 @@ Session::save_template (const string& template_name, const string& description, 
 	return 0;
 }
 
+#ifdef PLATFORM_WINDOWS
+static bool
+windows_free_4k_blocks (string const& path, uint32_t& blocks, string* volume_id)
+{
+	string query_path = path;
+
+	if (query_path.size () >= 2 &&
+	    ((query_path[0] == '\\' && query_path[1] == '\\') ||
+	     (query_path[0] == '/' && query_path[1] == '/')) &&
+	    query_path[query_path.size () - 1] != '\\' &&
+	    query_path[query_path.size () - 1] != '/') {
+		query_path += '\\';
+	}
+
+	wchar_t* wpath = (wchar_t*) g_utf8_to_utf16 (query_path.c_str (), -1, NULL, NULL, NULL);
+	if (wpath == NULL) {
+		return false;
+	}
+
+	ULARGE_INTEGER free_bytes_available;
+	BOOL const ok = GetDiskFreeSpaceExW (wpath, &free_bytes_available, NULL, NULL);
+
+	if (ok) {
+		blocks = (uint32_t) (free_bytes_available.QuadPart / 4096);
+		if (volume_id) {
+			wchar_t volume_path[MAX_PATH];
+			*volume_id = path;
+			if (GetVolumePathNameW (wpath, volume_path, MAX_PATH)) {
+				gchar* utf8_volume = g_utf16_to_utf8 ((const gunichar2*) volume_path, -1, NULL, NULL, NULL);
+				if (utf8_volume) {
+					*volume_id = utf8_volume;
+					g_free (utf8_volume);
+				}
+			}
+		}
+	}
+
+	g_free (wpath);
+	return ok;
+}
+#endif
+
 void
 Session::refresh_disk_space ()
 {
@@ -3711,48 +3753,32 @@ Session::refresh_disk_space ()
 	vector<string> scanned_volumes;
 	vector<string>::iterator j;
 	vector<space_and_path>::iterator i;
-	DWORD nSectorsPerCluster, nBytesPerSector,
-	      nFreeClusters, nTotalClusters;
-	char disk_drive[4];
 	bool volume_found;
 
 	_total_free_4k_blocks = 0;
 
 	for (i = session_dirs.begin(); i != session_dirs.end(); i++) {
-		strncpy (disk_drive, (*i).path.c_str(), 3);
-		disk_drive[3] = 0;
-		strupr(disk_drive);
-
-		volume_found = false;
-		if (0 != (GetDiskFreeSpace(disk_drive, &nSectorsPerCluster, &nBytesPerSector, &nFreeClusters, &nTotalClusters)))
-		{
-			int64_t nBytesPerCluster = nBytesPerSector * nSectorsPerCluster;
-			int64_t nFreeBytes = nBytesPerCluster * (int64_t)nFreeClusters;
-			i->blocks = (uint32_t)(nFreeBytes / 4096);
-
+		string volume_id;
+		if (windows_free_4k_blocks ((*i).path, i->blocks, &volume_id)) {
+			volume_found = false;
 			for (j = scanned_volumes.begin(); j != scanned_volumes.end(); j++) {
-				if (0 == j->compare(disk_drive)) {
+				if (0 == g_ascii_strcasecmp (j->c_str (), volume_id.c_str ())) {
 					volume_found = true;
 					break;
 				}
 			}
 
 			if (!volume_found) {
-				scanned_volumes.push_back(disk_drive);
+				scanned_volumes.push_back (volume_id);
 				_total_free_4k_blocks += i->blocks;
 			}
 		}
 	}
 
 	if (0 == _total_free_4k_blocks) {
-		strncpy (disk_drive, path().c_str(), 3);
-		disk_drive[3] = 0;
-
-		if (0 != (GetDiskFreeSpace(disk_drive, &nSectorsPerCluster, &nBytesPerSector, &nFreeClusters, &nTotalClusters)))
-		{
-			int64_t nBytesPerCluster = nBytesPerSector * nSectorsPerCluster;
-			int64_t nFreeBytes = nBytesPerCluster * (int64_t)nFreeClusters;
-			_total_free_4k_blocks = (uint32_t)(nFreeBytes / 4096);
+		uint32_t blocks = 0;
+		if (windows_free_4k_blocks (path (), blocks, NULL)) {
+			_total_free_4k_blocks = blocks;
 		}
 	}
 #endif

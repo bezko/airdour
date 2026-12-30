@@ -24,17 +24,6 @@
  */
 #include <cmath>
 
-#ifdef COMPILER_MSVC
-#include <float.h>
-
-// 'std::isinf()' and 'std::isnan()' are not available in MSVC.
-#define isinf_local(val) !((bool)_finite((double)val))
-#define isnan_local(val) (bool)_isnan((double)val)
-#else
-#define isinf_local std::isinf
-#define isnan_local std::isnan
-#endif
-
 #include "pbd/enumwriter.h"
 #include "pbd/types_convert.h"
 #include "evoral/midi_util.h"
@@ -755,9 +744,9 @@ MidiTrack::MidiControl::actually_set_value (double val, PBD::Controllable::Group
 	const Evoral::ParameterDescriptor &desc = EventTypeMap::instance().descriptor(parameter);
 
 	bool valid = false;
-	if (isinf_local(val)) {
+	if (std::isinf(val)) {
 		cerr << "MIDIControl value is infinity" << endl;
-	} else if (isnan_local(val)) {
+	} else if (std::isnan(val)) {
 		cerr << "MIDIControl value is NaN" << endl;
 	} else if (val < desc.lower) {
 		cerr << "MIDIControl value is < " << desc.lower << endl;

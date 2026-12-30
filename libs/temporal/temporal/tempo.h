@@ -1317,7 +1317,3 @@ class LIBTEMPORAL_API TempoCommand : public PBD::Command {
 };
 
 } /* end of namespace Temporal */
-
-#ifdef COMPILER_MSVC
-#pragma warning(disable:4101)
-#endif

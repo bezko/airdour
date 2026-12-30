@@ -542,7 +542,7 @@ equivalent_paths (const std::string& a, const std::string& b)
 	ULONGLONG index_b = 0;
 
 	if (!windows_file_id (a, volume_a, index_a) || !windows_file_id (b, volume_b, index_b)) {
-		return false;
+		return Glib::file_test (a, Glib::FILE_TEST_EXISTS) && Glib::file_test (b, Glib::FILE_TEST_EXISTS) && windows_same_canonical_path (a, b);
 	}
 
 	/* A zero index is not unique (FAT). Compare canonical paths instead. */

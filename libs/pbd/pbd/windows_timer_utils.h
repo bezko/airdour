@@ -29,7 +29,7 @@ namespace MMTIMERS {
 
 /**
  * Get the minimum Multimedia Timer resolution as supported by the system
- * @return true if getting min timer resolution was not successful
+ * @return true if getting min timer resolution was successful
  */
 bool LIBPBD_API get_min_resolution (uint32_t& timer_resolution_ms);
 
