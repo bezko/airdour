@@ -13,11 +13,12 @@
 #include <string>
 #include <vector>
 
+/* Matches WasapiAudioPort::_buffer; open() refuses a larger period. */
+static const uint32_t WASAPI_MAX_PERIOD_FRAMES = 8192;
+
 /**
- * WASAPI I/O — shared mode by default; optional exclusive render when requested.
- *
- * Real COM lives behind _WIN32. Non-Windows builds keep honest stubs so
- * headers parse and the backend module can still be syntax-checked.
+ * WASAPI I/O. COM lives behind _WIN32; other platforms keep stubs so the
+ * headers parse.
  */
 class WasapiIO
 {
@@ -40,20 +41,15 @@ public:
 	/** Resolve UI name or raw id to an IMMDevice id; empty string = system default. */
 	std::string resolve_device_id (const std::string& name_or_id, bool want_input) const;
 
-	/** Request exclusive-mode render on the next open() (falls back to shared). */
+	/** Request exclusive-mode render on the next open(). */
 	void set_exclusive (bool on) { _exclusive_requested = on; }
 	bool exclusive_requested () const { return _exclusive_requested; }
 	bool exclusive_active () const { return _exclusive_active; }
 
 	/**
-	 * Open render (+ optional capture). Shared by default; exclusive when requested
-	 * and the device accepts the format (else soft-falls back to shared).
-	 * Adopts the device mix format sample rate in shared mode.
-	 * frames_per_period == 0 → Auto: try IAudioClient3 low periods (128/240/256…)
-	 * then fall back toward ~10 ms. Non-zero requests that period (snapped to quantum)
-	 * with the same fallback ladder on failure.
+	 * Open render (+ optional capture). frames_per_period == 0 selects Auto.
 	 * Exclusive event mode adopts GetBufferSize as the period and prerolls one
-	 * silent buffer before Start. Shared mode keeps padding-sized writes.
+	 * silent buffer before Start.
 	 */
 	int open (const std::string& output_name_or_id,
 	          const std::string& input_name_or_id,
@@ -72,34 +68,20 @@ public:
 	uint32_t default_period_frames () const { return _default_period_frames; }
 	uint32_t min_period_frames () const { return _min_period_frames; }
 
-	/**
-	 * Measured stream latencies from IAudioClient::GetStreamLatency (frames),
-	 * captured at open. Zero when unavailable / not open.
-	 */
+	/** GetStreamLatency at open, in frames; 0 if unavailable. */
 	uint32_t measured_playback_latency_frames () const { return _measured_playback_latency; }
 	uint32_t measured_capture_latency_frames () const { return _measured_capture_latency; }
-	/**
-	 * True when capture mix rate ≠ render mix rate.
-	 * Capture may still be active via cubic resample into the render clock.
-	 */
 	bool capture_rate_mismatch () const { return _capture_rate_mismatch; }
 	bool capture_enabled () const { return _capture_channels > 0 && _open; }
 	float capture_sample_rate () const { return _capture_sample_rate; }
 
-	/** Laptop-oriented period list derived from the last open/enum quantum. */
 	void recommended_buffer_sizes (std::vector<uint32_t>& sizes) const;
 
-	/**
-	 * Event-driven cycle (call in order each period):
-	 *   wait_for_period() → read_capture() → (engine process) → write_playback()
-	 * Buffers are float32 interleaved.
-	 * @return 1 on event, 0 on timeout, <0 on error
-	 */
+	/** @return 1 on event, 0 on timeout, <0 on error */
 	int wait_for_period ();
 	/** @return frames written into capture buffer, or <0 on error */
 	int read_capture (float* interleaved_capture, uint32_t max_frames);
 	/**
-	 * Push playback. Shared mode writes up to one period (GetCurrentPadding).
 	 * Exclusive event mode writes the whole endpoint buffer.
 	 * @return frames written, -2 if shared short write, <0 on hard error
 	 */

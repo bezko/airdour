@@ -34,7 +34,6 @@
 #include "../portaudio/audio_utils.h"
 #include "../portaudio/debug.h"
 #include "wasapi_backend.h"
-#include "../portaudio/winmmemidi_output_device.h"
 
 using namespace ARDOUR;
 using namespace PBD;
@@ -170,7 +169,7 @@ WasapiBackend::WasapiBackend (AudioEngine& e, AudioBackendInfo& info)
 	, _input_device ("Default")
 	, _output_device ("Default")
 	, _samplerate (48000.f)
-	, _buffer_size (0) /* 0 = Auto: try low shared periods, fall back toward ~10 ms */
+	, _buffer_size (0)
 	, _systemic_input_latency (0)
 	, _systemic_output_latency (0)
 	, _midi_driver_option (winmme_driver_name)
@@ -406,7 +405,6 @@ WasapiBackend::capture_rate_mismatch () const
 uint32_t
 WasapiBackend::systemic_input_latency () const
 {
-	/* Prefer explicit systemic override; otherwise report measured stream latency. */
 	if (_systemic_input_latency > 0) {
 		return _systemic_input_latency;
 	}
@@ -778,7 +776,6 @@ WasapiBackend::_start (bool for_latency_measurement)
 		return ProcessThreadStartError;
 	}
 
-	/* Wait briefly for the thread to become active. */
 	int timeout = 5000;
 	while (!_active && --timeout > 0) {
 		g_usleep (1000);
@@ -1285,7 +1282,6 @@ WasapiBackend::get_latency_range (PortHandle port, bool for_playback)
 
 	r = p->latency_range (for_playback);
 	if (p->is_physical () && p->is_terminal ()) {
-		/* Prefer WasapiIO GetStreamLatency; fall back to one period. */
 		uint32_t measured = 0;
 		if (p->is_input () && for_playback) {
 			measured = _io.measured_capture_latency_frames ();

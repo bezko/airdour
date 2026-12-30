@@ -81,6 +81,7 @@ if(AIRDOUR_BUILD_WASAPI_IO_SMOKE)
   add_library(wasapi_io_smoke STATIC ${WASAPI_IO_SOURCES})
   target_include_directories(wasapi_io_smoke PUBLIC
     "${AIRDOUR_SRC_ROOT}/libs/backends/wasapi"
+    "${AIRDOUR_SRC_ROOT}/libs/backends/portaudio"
   )
   target_compile_definitions(wasapi_io_smoke PRIVATE
     _WIN32
