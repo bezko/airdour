@@ -485,10 +485,8 @@ _WINDOWS_ONLY_EXCLUDE = set([
         # win_ardour is the shell. Release --targets and the portable packager omit these.
         'headless',
         'libs/plugins/a-fluidsynth.lv2',
-        # a-exp links Cairo unconditionally, so the Windows-only graph skips it.
-        # a-comp and a-eq draw with Cairo only under LV2_EXTENDED. AIRDOUR_WINDOWS_ONLY
-        # does not clear that define; a-comp.c and a-eq.c #undef it locally.
-        # a-delay, a-limiter, and a-gate have no Cairo.
+        # a-exp.lv2/wscript requires Cairo, so the Windows-only graph skips it.
+        # Windows-only ACE plugins ship without inline display.
         'libs/plugins/a-exp.lv2',
 ])
 

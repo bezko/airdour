@@ -23,7 +23,6 @@
 #include <string.h>
 #include <stdbool.h>
 
-/* Airdour Windows-only: DSP path has no Cairo. Drop inline-display (LV2_EXTENDED). */
 #if defined(LV2_EXTENDED) && defined(AIRDOUR_WINDOWS_ONLY)
 #undef LV2_EXTENDED
 #endif
@@ -425,7 +424,7 @@ run(LV2_Handle instance, uint32_t n_samples)
 			out = fabsf (out);
 			if (out > max_out) {
 				max_out = out;
-				sanitize_denormal(max_out);
+				max_out = sanitize_denormal(max_out);
 			}
 		}
 	}

@@ -283,6 +283,8 @@ typedef struct {
 	b_reverb r;
 } AReverb;
 
+static void cleanup (LV2_Handle instance);
+
 static LV2_Handle
 instantiate (const LV2_Descriptor*     descriptor,
              double                    rate,
@@ -294,6 +296,7 @@ instantiate (const LV2_Descriptor*     descriptor,
 		return NULL;
 	}
 	if (initReverb (&self->r, rate)) {
+		cleanup ((LV2_Handle)self);
 		return NULL;
 	}
 

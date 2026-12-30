@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026 Airdour contributors
  *
- * ACE Limiter — DSP-only peak limiter (Ceiling + Release). No Cairo / GTK.
+ * ACE Limiter — peak limiter (Ceiling + Release).
  */
 
 #include <math.h>
