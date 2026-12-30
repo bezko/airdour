@@ -55,6 +55,7 @@ PBD::windows_query_registry (const char *regkey, const char *regval, std::string
 	char tmp[PATH_MAX+1];
 
 	if (ERROR_SUCCESS == RegOpenKeyExA (root, regkey, 0, KEY_READ, &key)) {
+		size = PATH_MAX;
 		if (ERROR_SUCCESS == RegQueryValueExA (key, regval, 0, NULL, reinterpret_cast<LPBYTE>(tmp), &size)) {
 			rv = Glib::locale_to_utf8 (tmp);
 			RegCloseKey (key);
@@ -64,6 +65,7 @@ PBD::windows_query_registry (const char *regkey, const char *regval, std::string
 	}
 
 	if (ERROR_SUCCESS == RegOpenKeyExA (root, regkey, 0, KEY_READ | KEY_WOW64_32KEY, &key)) {
+		size = PATH_MAX;
 		if (ERROR_SUCCESS == RegQueryValueExA (key, regval, 0, NULL, reinterpret_cast<LPBYTE>(tmp), &size)) {
 			rv = Glib::locale_to_utf8 (tmp);
 			RegCloseKey (key);
@@ -77,6 +79,7 @@ PBD::windows_query_registry (const char *regkey, const char *regval, std::string
 	// code will only search Win32 registry keys. So if we got this far
 	// without finding anything, force Windows to search Win64 keys too
 	if (ERROR_SUCCESS == RegOpenKeyExA (root, regkey, 0, KEY_READ | KEY_WOW64_64KEY, &key)) {
+		size = PATH_MAX;
 		if (ERROR_SUCCESS == RegQueryValueExA (key, regval, 0, NULL, reinterpret_cast<LPBYTE>(tmp), &size)) {
 			rv = Glib::locale_to_utf8 (tmp);
 			RegCloseKey (key);

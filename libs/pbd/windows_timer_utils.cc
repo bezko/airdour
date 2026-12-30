@@ -80,6 +80,7 @@ set_resolution (uint32_t timer_resolution_ms)
 	if (timer_resolution() != 0) {
 		DEBUG_TIMING(
 		    "Timer resolution must be reset before setting new resolution.\n");
+		return false;
 	}
 
 	if (timeBeginPeriod(timer_resolution_ms) != TIMERR_NOERROR) {

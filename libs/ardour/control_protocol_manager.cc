@@ -770,7 +770,10 @@ int
 ControlProtocolManager::use_state ()
 {
 	assert (_session);
-	assert (pending_state);
+
+	if (!pending_state) {
+		return 0;
+	}
 
 	for (auto const & child : pending_state->children()) {
 
