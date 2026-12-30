@@ -9,7 +9,7 @@
  *                         [--session DIR] [--new-session PATH]
  *
  * The full --smoke-* set is whatever ShellWindow::run_smoke_check / has_smoke
- * dispatch. Each --smoke-* argument is stored once and looked up by name.
+ * dispatch. Unknown --smoke-* names exit 1.
  */
 
 #include "shell_window.h"
@@ -198,7 +198,7 @@ wmain (int argc, wchar_t** argv)
 	if (smoke_perf && timeout == 0) {
 		timeout = 5;
 	}
-	/* Unattended / smoke: skip splash so --timeout exit-0 stays snappy. */
+	/* Unattended / smoke: skip splash so --timeout stays snappy. */
 	if (timeout > 0 || smoke_perf) {
 		no_splash = true;
 	}
@@ -224,8 +224,8 @@ wmain (int argc, wchar_t** argv)
 	               L"airdour_win_shell: window up (timeout=%u). Brand=Airdour. DPI host + panes%s.\n",
 	               timeout, no_splash ? L" (--no-splash)" : L"");
 
+	shell.set_smoke_flags (smoke_flags);
 	if (!no_engine) {
-		shell.set_smoke_flags (smoke_flags);
 		if (shell.attach_engine (backend, timeout, session_path, period)) {
 			const char* be = backend.empty () ? "(prefs/Dummy)" : backend.c_str ();
 			std::fwprintf (stderr, L"airdour_win_shell: engine attached backend=%hs\n", be);
@@ -234,6 +234,13 @@ wmain (int argc, wchar_t** argv)
 		}
 	} else {
 		std::fwprintf (stderr, L"airdour_win_shell: --no-engine\n");
+	}
+
+	if (shell.unknown_smoke_flags ()) {
+		if (SUCCEEDED (co) || co == S_FALSE) {
+			CoUninitialize ();
+		}
+		return 1;
 	}
 
 	if (!no_engine && !new_session_path.empty ()) {

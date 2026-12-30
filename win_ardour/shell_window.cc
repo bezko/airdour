@@ -153,6 +153,7 @@ ShellWindow::ShellWindow ()
 	, _smoke_record (SmokeRecordPhase::Off)
 	, _smoke_record_start_ms (0)
 	, _smoke_failed (false)
+	, _smoke_dispatch_ran (false)
 	, _help_visible (false)
 	, _help_scroll (0)
 	, _help_scroll_max (0)
@@ -282,6 +283,37 @@ ShellWindow::~ShellWindow ()
 	if (_hwnd) { DestroyWindow (_hwnd); _hwnd = nullptr; }
 }
 
+bool
+ShellWindow::has_smoke (const std::string& name) const
+{
+	_smoke_queried.insert (name);
+	return _smoke_flags.count (name) > 0;
+}
+
+bool
+ShellWindow::unknown_smoke_flags () const
+{
+	if (_smoke_flags.empty ()) {
+		return false;
+	}
+	if (!_smoke_dispatch_ran) {
+		std::fprintf (stderr, "airdour_win_shell: --smoke-* flags were not dispatched\n");
+		std::fflush (stderr);
+		return true;
+	}
+	bool unknown = false;
+	for (std::set<std::string>::const_iterator i = _smoke_flags.begin (); i != _smoke_flags.end (); ++i) {
+		if (_smoke_queried.count (*i) == 0) {
+			std::fprintf (stderr, "airdour_win_shell: unknown --smoke-%s\n", i->c_str ());
+			unknown = true;
+		}
+	}
+	if (unknown) {
+		std::fflush (stderr);
+	}
+	return unknown;
+}
+
 void
 ShellWindow::run_smoke_check (bool ok, const char* name, std::function<bool()> fn, bool select_lanes)
 {
@@ -332,7 +364,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 	 * auto-roll — rolling under Debug has intermittent AVs on Dummy/WASAPI
 	 * that prevent ExitProcess(0). Interactive runs still auto-play.
 	 * --smoke-record / --smoke-perf drive their own short roll. */
-	const bool autoplay = ok && (smoke_timeout_secs == 0) && !has_smoke ("record") && !has_smoke ("perf");
+	const bool autoplay = !has_smoke ("record") && !has_smoke ("perf") && ok && (smoke_timeout_secs == 0);
 
 	if (ok && !open_session_path.empty ()) {
 		if (_engine.open_session (open_session_path)) {
@@ -344,7 +376,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("import") && engine_session_ok ()) {
+	if (has_smoke ("import") && ok && engine_session_ok ()) {
 		if (_engine.import_test_tone (0, 220.f, 2.f)) {
 			std::fprintf (stderr, "airdour_win_shell: smoke-import ok (track 0)\n");
 		} else {
@@ -354,7 +386,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("save-load") && engine_session_ok ()) {
+	if (has_smoke ("save-load") && ok && engine_session_ok ()) {
 		refresh_engine_snap ();
 		if (!_engine_snap.track_has_regions[0]) {
 			_engine.import_test_tone (0, 330.f, 1.5f);
@@ -372,7 +404,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("export") && engine_session_ok ()) {
+	if (has_smoke ("export") && ok && engine_session_ok ()) {
 		std::string exported;
 		if (_engine.smoke_export_wav (&exported)) {
 			std::fprintf (stderr, "airdour_win_shell: smoke-export ok → %s\n", exported.c_str ());
@@ -383,7 +415,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("undo") && engine_session_ok ()) {
+	if (has_smoke ("undo") && ok && engine_session_ok ()) {
 		if (_engine.smoke_undo ()) {
 			std::fprintf (stderr, "airdour_win_shell: smoke-undo ok\n");
 		} else {
@@ -393,7 +425,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("loop") && engine_session_ok ()) {
+	if (has_smoke ("loop") && ok && engine_session_ok ()) {
 		if (_engine.smoke_loop_markers ()) {
 			std::fprintf (stderr, "airdour_win_shell: smoke-loop ok\n");
 		} else {
@@ -403,7 +435,27 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("midi-edit") && engine_session_ok ()) {
+	(void)has_smoke ("midi-edit");
+	(void)has_smoke ("midi-quantize");
+	(void)has_smoke ("midi-transpose");
+	(void)has_smoke ("midi-velocity");
+	(void)has_smoke ("midi-length");
+	(void)has_smoke ("midi-clipboard");
+	(void)has_smoke ("midi-humanize");
+	(void)has_smoke ("midi-step");
+	(void)has_smoke ("midi-chord");
+	(void)has_smoke ("midi-arp");
+	(void)has_smoke ("midi-scale");
+	(void)has_smoke ("midi-cc");
+	(void)has_smoke ("midi-bend");
+	(void)has_smoke ("midi-pressure");
+	(void)has_smoke ("master-fx");
+	(void)has_smoke ("midi");
+	(void)has_smoke ("vca");
+	(void)has_smoke ("group-vca");
+	(void)has_smoke ("vca-status");
+
+	if (has_smoke ("midi-edit") && ok && engine_session_ok ()) {
 		if (_engine.smoke_midi_edit ()) {
 			std::fprintf (stderr, "airdour_win_shell: smoke-midi-edit ok\n");
 		} else {
@@ -411,7 +463,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 			_smoke_failed = true;
 		}
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-quantize") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-quantize") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_quantize ()) {
 			_smoke_failed = true;
 		}
@@ -420,7 +472,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-quantize FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-transpose") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-transpose") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_transpose ()) {
 			_smoke_failed = true;
 		}
@@ -429,7 +481,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-transpose FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-velocity") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-velocity") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_velocity ()) {
 			_smoke_failed = true;
 		}
@@ -438,7 +490,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-velocity FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-length") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-length") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_length ()) {
 			_smoke_failed = true;
 		}
@@ -447,7 +499,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-length FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-clipboard") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-clipboard") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_clipboard ()) {
 			_smoke_failed = true;
 		}
@@ -456,7 +508,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-clipboard FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-humanize") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-humanize") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_humanize ()) {
 			_smoke_failed = true;
 		}
@@ -465,7 +517,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-humanize FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-step") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-step") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_step ()) {
 			_smoke_failed = true;
 		}
@@ -474,7 +526,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-step FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-chord") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-chord") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_chord ()) {
 			_smoke_failed = true;
 		}
@@ -483,7 +535,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-chord FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-arp") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-arp") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_arp ()) {
 			_smoke_failed = true;
 		}
@@ -492,7 +544,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-arp FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-scale") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-scale") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_scale ()) {
 			_smoke_failed = true;
 		}
@@ -501,7 +553,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-scale FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-cc") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-cc") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_cc ()) {
 			_smoke_failed = true;
 		} else {
@@ -512,7 +564,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-cc FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-bend") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-bend") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_bend ()) {
 			_smoke_failed = true;
 		} else {
@@ -524,7 +576,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-bend FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi-pressure") && engine_session_ok ()) {
+	} else if (has_smoke ("midi-pressure") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_midi_pressure ()) {
 			_smoke_failed = true;
 		} else {
@@ -536,7 +588,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-midi-pressure FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("master-fx") && engine_session_ok ()) {
+	} else if (has_smoke ("master-fx") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_master_fx ()) {
 			_smoke_failed = true;
 		}
@@ -545,7 +597,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-master-fx FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("midi") && engine_session_ok ()) {
+	} else if (has_smoke ("midi") && ok && engine_session_ok ()) {
 		if (_engine.smoke_midi ()) {
 			std::fprintf (stderr, "airdour_win_shell: smoke-midi ok\n");
 		} else {
@@ -553,7 +605,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 			_smoke_failed = true;
 		}
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("vca") && engine_session_ok ()) {
+	} else if (has_smoke ("vca") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_vca ()) {
 			_smoke_failed = true;
 		}
@@ -562,7 +614,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-vca FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("group-vca") && engine_session_ok ()) {
+	} else if (has_smoke ("group-vca") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_group_vca ()) {
 			_smoke_failed = true;
 		}
@@ -571,7 +623,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fprintf (stderr, "airdour_win_shell: smoke-group-vca FAILED (no session)\n");
 		_smoke_failed = true;
 		std::fflush (stderr);
-	} else if (ok && has_smoke ("vca-status") && engine_session_ok ()) {
+	} else if (has_smoke ("vca-status") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_vca_status ()) {
 			_smoke_failed = true;
 		}
@@ -586,7 +638,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		_engine.ensure_midi_region ();
 	}
 
-	if (ok && has_smoke ("pan-reset-all") && engine_session_ok ()) {
+	if (has_smoke ("pan-reset-all") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_pan_reset_all ()) {
 			_smoke_failed = true;
 		} else {
@@ -599,7 +651,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("track-color") && engine_session_ok ()) {
+	if (has_smoke ("track-color") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_track_color ()) {
 			_smoke_failed = true;
 		} else {
@@ -612,7 +664,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("send-reset-all") && engine_session_ok ()) {
+	if (has_smoke ("send-reset-all") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_send_reset_all ()) {
 			_smoke_failed = true;
 		} else {
@@ -625,7 +677,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("fader-reset-all") && engine_session_ok ()) {
+	if (has_smoke ("fader-reset-all") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_fader_reset_all ()) {
 			_smoke_failed = true;
 		} else {
@@ -638,7 +690,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("disarm-all") && engine_session_ok ()) {
+	if (has_smoke ("disarm-all") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_disarm_all ()) {
 			_smoke_failed = true;
 		} else {
@@ -651,7 +703,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("clear-meter-clips") && engine_session_ok ()) {
+	if (has_smoke ("clear-meter-clips") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_clear_meter_clips ()) {
 			_smoke_failed = true;
 		} else {
@@ -666,7 +718,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("fx-bypass-all") && engine_session_ok ()) {
+	if (has_smoke ("fx-bypass-all") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_fx_bypass_all ()) {
 			_smoke_failed = true;
 		} else {
@@ -679,7 +731,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("fx-activate-all") && engine_session_ok ()) {
+	if (has_smoke ("fx-activate-all") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_fx_activate_all ()) {
 			_smoke_failed = true;
 		} else {
@@ -692,7 +744,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("plugin") && engine_session_ok ()) {
+	if (has_smoke ("plugin") && ok && engine_session_ok ()) {
 		if (_engine.smoke_plugin_insert ()) {
 			std::fprintf (stderr, "airdour_win_shell: smoke-plugin ok\n");
 		} else {
@@ -706,7 +758,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("fx-param-reset") && engine_session_ok ()) {
+	if (has_smoke ("fx-param-reset") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_fx_param_reset ()) {
 			_smoke_failed = true;
 		} else {
@@ -719,7 +771,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("comp") && engine_session_ok ()) {
+	if (has_smoke ("comp") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_comp ()) {
 			_smoke_failed = true;
 		} else {
@@ -732,7 +784,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("comp-sc-hotkey") && _engine.snapshot ().session_ok) {
+	if (has_smoke ("comp-sc-hotkey") && ok && _engine.snapshot ().session_ok) {
 		if (!_engine.smoke_comp_sc_hotkey ()) {
 			_smoke_failed = true;
 		} else {
@@ -747,8 +799,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-
-	if (ok && has_smoke ("eq") && _engine.snapshot ().session_ok) {
+	if (has_smoke ("eq") && ok && _engine.snapshot ().session_ok) {
 		if (!_engine.smoke_eq ()) {
 			_smoke_failed = true;
 		} else {
@@ -761,7 +812,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("delay") && engine_session_ok ()) {
+	if (has_smoke ("delay") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_delay ()) {
 			_smoke_failed = true;
 		} else {
@@ -774,7 +825,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("limiter") && engine_session_ok ()) {
+	if (has_smoke ("limiter") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_limiter ()) {
 			_smoke_failed = true;
 		} else {
@@ -787,7 +838,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("gate") && engine_session_ok ()) {
+	if (has_smoke ("gate") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_gate ()) {
 			_smoke_failed = true;
 		} else {
@@ -800,7 +851,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("spectrum") && engine_session_ok ()) {
+	if (has_smoke ("spectrum") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_spectrum ()) {
 			_smoke_failed = true;
 		}
@@ -811,7 +862,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("correlation") && engine_session_ok ()) {
+	if (has_smoke ("correlation") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_correlation ()) {
 			_smoke_failed = true;
 		}
@@ -822,7 +873,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("loudness") && engine_session_ok ()) {
+	if (has_smoke ("loudness") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_loudness ()) {
 			_smoke_failed = true;
 		}
@@ -833,7 +884,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("vst3") && engine_session_ok ()) {
+	if (has_smoke ("vst3") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_vst3 ()) {
 			_smoke_failed = true;
 		}
@@ -844,7 +895,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("mute-solo") && engine_session_ok ()) {
+	if (has_smoke ("mute-solo") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_mute_solo ()) {
 			_smoke_failed = true;
 		} else {
@@ -857,7 +908,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("solo-isolate") && engine_session_ok ()) {
+	if (has_smoke ("solo-isolate") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_solo_isolate ()) {
 			_smoke_failed = true;
 		} else {
@@ -870,7 +921,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("meter-point") && engine_session_ok ()) {
+	if (has_smoke ("meter-point") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_meter_point ()) {
 			_smoke_failed = true;
 		} else {
@@ -886,7 +937,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("meter-type") && engine_session_ok ()) {
+	if (has_smoke ("meter-type") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_meter_type ()) {
 			_smoke_failed = true;
 		} else {
@@ -902,7 +953,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("input-monitor") && engine_session_ok ()) {
+	if (has_smoke ("input-monitor") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_input_monitor ()) {
 			_smoke_failed = true;
 		} else {
@@ -915,7 +966,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("listen-mode") && engine_session_ok ()) {
+	if (has_smoke ("listen-mode") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_listen_mode ()) {
 			_smoke_failed = true;
 		} else {
@@ -928,7 +979,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("mon-peer-badge") && engine_session_ok ()) {
+	if (has_smoke ("mon-peer-badge") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_mon_peer_badge ()) {
 			_smoke_failed = true;
 		} else {
@@ -942,7 +993,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("phase-invert") && engine_session_ok ()) {
+	if (has_smoke ("phase-invert") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_phase_invert ()) {
 			_smoke_failed = true;
 		} else {
@@ -955,7 +1006,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("track-comment") && engine_session_ok ()) {
+	if (has_smoke ("track-comment") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_track_comment ()) {
 			_smoke_failed = true;
 		} else {
@@ -968,7 +1019,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("solo-safe") && engine_session_ok ()) {
+	if (has_smoke ("solo-safe") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_solo_safe ()) {
 			_smoke_failed = true;
 		} else {
@@ -981,7 +1032,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("arm-all") && engine_session_ok ()) {
+	if (has_smoke ("arm-all") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_arm_all ()) {
 			_smoke_failed = true;
 		} else {
@@ -994,7 +1045,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("record-safe") && engine_session_ok ()) {
+	if (has_smoke ("record-safe") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_record_safe ()) {
 			_smoke_failed = true;
 		} else {
@@ -1007,7 +1058,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("mute-points") && engine_session_ok ()) {
+	if (has_smoke ("mute-points") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_mute_points ()) {
 			_smoke_failed = true;
 		} else {
@@ -1020,7 +1071,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("clear-solos") && engine_session_ok ()) {
+	if (has_smoke ("clear-solos") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_clear_solos ()) {
 			_smoke_failed = true;
 		} else {
@@ -1033,7 +1084,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("clear-mutes") && engine_session_ok ()) {
+	if (has_smoke ("clear-mutes") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_clear_mutes ()) {
 			_smoke_failed = true;
 		} else {
@@ -1046,7 +1097,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("exclusive-solo") && engine_session_ok ()) {
+	if (has_smoke ("exclusive-solo") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_exclusive_solo ()) {
 			_smoke_failed = true;
 		} else {
@@ -1059,7 +1110,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("pan") && engine_session_ok ()) {
+	if (has_smoke ("pan") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_pan ()) {
 			_smoke_failed = true;
 		} else {
@@ -1072,7 +1123,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("pan-width") && engine_session_ok ()) {
+	if (has_smoke ("pan-width") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_pan_width ()) {
 			_smoke_failed = true;
 		} else {
@@ -1085,7 +1136,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("mixer-reset") && engine_session_ok ()) {
+	if (has_smoke ("mixer-reset") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_mixer_reset ()) {
 			_smoke_failed = true;
 		} else {
@@ -1099,7 +1150,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("strip-trim") && engine_session_ok ()) {
+	if (has_smoke ("strip-trim") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_strip_trim ()) {
 			_smoke_failed = true;
 		} else {
@@ -1112,7 +1163,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("send") && engine_session_ok ()) {
+	if (has_smoke ("send") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_send ()) {
 			_smoke_failed = true;
 		} else {
@@ -1125,7 +1176,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("strip-mixer-reset") && engine_session_ok ()) {
+	if (has_smoke ("strip-mixer-reset") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_strip_mixer_reset ()) {
 			_smoke_failed = true;
 		} else {
@@ -1140,7 +1191,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("aux-return") && engine_session_ok ()) {
+	if (has_smoke ("aux-return") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_aux_return ()) {
 			_smoke_failed = true;
 		} else {
@@ -1155,7 +1206,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("send-pan") && engine_session_ok ()) {
+	if (has_smoke ("send-pan") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_send_pan ()) {
 			_smoke_failed = true;
 		} else {
@@ -1168,7 +1219,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("send-reset") && engine_session_ok ()) {
+	if (has_smoke ("send-reset") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_send_reset ()) {
 			_smoke_failed = true;
 		} else {
@@ -1181,7 +1232,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("send-mute") && engine_session_ok ()) {
+	if (has_smoke ("send-mute") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_send_mute ()) {
 			_smoke_failed = true;
 		} else {
@@ -1194,7 +1245,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("automation") && engine_session_ok ()) {
+	if (has_smoke ("automation") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_automation ()) {
 			_smoke_failed = true;
 		} else {
@@ -1207,7 +1258,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("pan-automation") && engine_session_ok ()) {
+	if (has_smoke ("pan-automation") && ok && engine_session_ok ()) {
 		_auto_lane_kind = 1;
 		if (!_engine.smoke_pan_automation ()) {
 			_smoke_failed = true;
@@ -1221,7 +1272,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("auto-lane-focus") && engine_session_ok ()) {
+	if (has_smoke ("auto-lane-focus") && ok && engine_session_ok ()) {
 		/* Focus Audio 2 so the D2D lane label/curve target matches smoke writes. */
 		_focus_audio_track = 1;
 		if (!_engine.smoke_auto_lane_focus ()) {
@@ -1236,7 +1287,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("auto-lane-unify") && engine_session_ok ()) {
+	if (has_smoke ("auto-lane-unify") && ok && engine_session_ok ()) {
 		_auto_lane_kind = 0;
 		if (!_engine.smoke_auto_lane_unify ()) {
 			_smoke_failed = true;
@@ -1251,7 +1302,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("auto-state") && engine_session_ok ()) {
+	if (has_smoke ("auto-state") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_auto_state ()) {
 			_smoke_failed = true;
 		} else {
@@ -1264,7 +1315,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("pan-auto-state") && engine_session_ok ()) {
+	if (has_smoke ("pan-auto-state") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_pan_auto_state ()) {
 			_smoke_failed = true;
 		} else {
@@ -1278,7 +1329,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("send-auto-state") && engine_session_ok ()) {
+	if (has_smoke ("send-auto-state") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_send_auto_state ()) {
 			_smoke_failed = true;
 		} else {
@@ -1292,7 +1343,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("auto-state-unify") && engine_session_ok ()) {
+	if (has_smoke ("auto-state-unify") && ok && engine_session_ok ()) {
 		_auto_lane_kind = 0;
 		if (!_engine.smoke_auto_state_unify ()) {
 			_smoke_failed = true;
@@ -1306,7 +1357,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("edit") && engine_session_ok ()) {
+	if (has_smoke ("edit") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_edit ()) {
 			_smoke_failed = true;
 		} else {
@@ -1319,7 +1370,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("stretch") && engine_session_ok ()) {
+	if (has_smoke ("stretch") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_stretch ()) {
 			_smoke_failed = true;
 		} else {
@@ -1332,7 +1383,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("pitch") && engine_session_ok ()) {
+	if (has_smoke ("pitch") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_pitch ()) {
 			_smoke_failed = true;
 		} else {
@@ -1345,7 +1396,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("reverse") && engine_session_ok ()) {
+	if (has_smoke ("reverse") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_reverse ()) {
 			_smoke_failed = true;
 		} else {
@@ -1358,7 +1409,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("normalize") && engine_session_ok ()) {
+	if (has_smoke ("normalize") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_normalize ()) {
 			_smoke_failed = true;
 		} else {
@@ -1371,7 +1422,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("strip-silence") && engine_session_ok ()) {
+	if (has_smoke ("strip-silence") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_strip_silence ()) {
 			_smoke_failed = true;
 		} else {
@@ -1384,7 +1435,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("consolidate") && engine_session_ok ()) {
+	if (has_smoke ("consolidate") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_consolidate ()) {
 			_smoke_failed = true;
 		} else {
@@ -1397,7 +1448,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("freeze") && engine_session_ok ()) {
+	if (has_smoke ("freeze") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_freeze ()) {
 			_smoke_failed = true;
 		} else {
@@ -1411,7 +1462,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("snap") && engine_session_ok ()) {
+	if (has_smoke ("snap") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_snap ()) {
 			_smoke_failed = true;
 		}
@@ -1422,7 +1473,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("punch") && engine_session_ok ()) {
+	if (has_smoke ("punch") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_punch ()) {
 			_smoke_failed = true;
 		} else {
@@ -1435,7 +1486,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("tempo") && engine_session_ok ()) {
+	if (has_smoke ("tempo") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_tempo ()) {
 			_smoke_failed = true;
 		} else {
@@ -1448,7 +1499,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("click") && engine_session_ok ()) {
+	if (has_smoke ("click") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_click ()) {
 			_smoke_failed = true;
 		} else {
@@ -1461,7 +1512,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("click-gain") && engine_session_ok ()) {
+	if (has_smoke ("click-gain") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_click_gain ()) {
 			_smoke_failed = true;
 		} else {
@@ -1474,7 +1525,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("tracks") && _engine.snapshot ().session_ok) {
+	if (has_smoke ("tracks") && ok && _engine.snapshot ().session_ok) {
 		if (!_engine.smoke_tracks ()) {
 			_smoke_failed = true;
 		} else {
@@ -1488,7 +1539,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("stereo-track") && engine_session_ok ()) {
+	if (has_smoke ("stereo-track") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_stereo_track ()) {
 			_smoke_failed = true;
 		} else {
@@ -1505,7 +1556,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("rename") && engine_session_ok ()) {
+	if (has_smoke ("rename") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_rename ()) {
 			_smoke_failed = true;
 		} else {
@@ -1520,7 +1571,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("group") && engine_session_ok ()) {
+	if (has_smoke ("group") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_group ()) {
 			_smoke_failed = true;
 		} else {
@@ -1536,7 +1587,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("narrow-mixer")) {
+	if (has_smoke ("narrow-mixer") && ok) {
 		if (!_engine.smoke_narrow_mixer ()) {
 			_smoke_failed = true;
 		} else {
@@ -1546,7 +1597,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("group-recenable") && engine_session_ok ()) {
+	if (has_smoke ("group-recenable") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_group_recenable ()) {
 			_smoke_failed = true;
 		} else {
@@ -1561,7 +1612,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("group-relative") && engine_session_ok ()) {
+	if (has_smoke ("group-relative") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_group_relative ()) {
 			_smoke_failed = true;
 		} else {
@@ -1575,7 +1626,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("mixer-scroll") && engine_session_ok ()) {
+	if (has_smoke ("mixer-scroll") && ok && engine_session_ok ()) {
 		if (!smoke_mixer_scroll_layout ()) {
 			_smoke_failed = true;
 		}
@@ -1586,7 +1637,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("group-color") && engine_session_ok ()) {
+	if (has_smoke ("group-color") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_group_color ()) {
 			_smoke_failed = true;
 		} else {
@@ -1599,7 +1650,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("group-monitoring") && engine_session_ok ()) {
+	if (has_smoke ("group-monitoring") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_group_monitoring ()) {
 			_smoke_failed = true;
 		} else {
@@ -1612,7 +1663,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("group-route-active") && engine_session_ok ()) {
+	if (has_smoke ("group-route-active") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_group_route_active ()) {
 			_smoke_failed = true;
 		} else {
@@ -1627,7 +1678,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("group-select") && engine_session_ok ()) {
+	if (has_smoke ("group-select") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_group_select ()) {
 			_smoke_failed = true;
 		} else {
@@ -1641,7 +1692,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("monitor") && _engine.snapshot ().session_ok) {
+	if (has_smoke ("monitor") && ok && _engine.snapshot ().session_ok) {
 		if (!_engine.smoke_monitor ()) {
 			_smoke_failed = true;
 		} else {
@@ -1655,7 +1706,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("monitor-dim-level") && engine_session_ok ()) {
+	if (has_smoke ("monitor-dim-level") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_monitor_dim_level ()) {
 			_smoke_failed = true;
 		} else {
@@ -1668,7 +1719,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("solo-boost") && engine_session_ok ()) {
+	if (has_smoke ("solo-boost") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_solo_boost ()) {
 			_smoke_failed = true;
 		} else {
@@ -1681,7 +1732,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("locate") && engine_session_ok ()) {
+	if (has_smoke ("locate") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_locate ()) {
 			_smoke_failed = true;
 		} else {
@@ -1697,7 +1748,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("locate-selection") && engine_session_ok ()) {
+	if (has_smoke ("locate-selection") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_locate_selection ()) {
 			_smoke_failed = true;
 		} else {
@@ -2050,7 +2101,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 	run_smoke_check (ok, "save-as", [this]() { return _engine.smoke_save_as (); });
 	run_smoke_check (ok, "open-session", [this]() { return _engine.smoke_open_session (); });
 
-	if (ok && has_smoke ("zoom") && engine_session_ok ()) {
+	if (has_smoke ("zoom") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_zoom ()) {
 			_smoke_failed = true;
 		} else {
@@ -2084,7 +2135,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("history") && engine_session_ok ()) {
+	if (has_smoke ("history") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_history ()) {
 			_smoke_failed = true;
 		} else {
@@ -2100,7 +2151,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("prefs") && engine_session_ok ()) {
+	if (has_smoke ("prefs") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_prefs ()) {
 			_smoke_failed = true;
 		} else {
@@ -2115,7 +2166,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("recent") && engine_session_ok ()) {
+	if (has_smoke ("recent") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_recent ()) {
 			_smoke_failed = true;
 		} else {
@@ -2130,7 +2181,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("recovery") && engine_session_ok ()) {
+	if (has_smoke ("recovery") && ok && engine_session_ok ()) {
 		if (!_engine.smoke_recovery ()) {
 			_smoke_failed = true;
 		}
@@ -2141,21 +2192,21 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("ui-layout")) {
+	if (has_smoke ("ui-layout") && ok) {
 		if (!smoke_ui_layout ()) {
 			_smoke_failed = true;
 		}
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("track-capacity")) {
+	if (has_smoke ("track-capacity") && ok) {
 		if (!smoke_track_capacity ()) {
 			_smoke_failed = true;
 		}
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("device")) {
+	if (has_smoke ("device") && ok) {
 		if (!_engine.smoke_device ()) {
 			_smoke_failed = true;
 		}
@@ -2165,7 +2216,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("latency")) {
+	if (has_smoke ("latency") && ok) {
 		if (!_engine.smoke_latency ()) {
 			_smoke_failed = true;
 		}
@@ -2175,7 +2226,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("perf")) {
+	if (has_smoke ("perf") && ok) {
 		unsigned secs = smoke_timeout_secs > 0 ? smoke_timeout_secs : 4u;
 		if (secs > 12) {
 			secs = 12;
@@ -2186,7 +2237,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 		std::fflush (stderr);
 	}
 
-	if (ok && has_smoke ("record") && engine_session_ok ()) {
+	if (has_smoke ("record") && ok && engine_session_ok ()) {
 		_smoke_record = SmokeRecordPhase::NeedArm;
 		std::fprintf (stderr, "airdour_win_shell: smoke-record scheduled (arm → ~1.2s take)\n");
 		std::fflush (stderr);
@@ -2234,6 +2285,7 @@ ShellWindow::attach_engine (const std::string& backend_name,
 			_playhead_sec = _engine_snap.transport_sec;
 		}
 	}
+	_smoke_dispatch_ran = true;
 	return ok;
 }
 

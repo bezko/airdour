@@ -194,13 +194,13 @@ Usage: airdour_win_shell.exe [OPTIONS]
 - `--backend [WASAPI|Dummy]`: Select audio backend (defaults to `WASAPI` if available, else `Dummy`).
 - `--period N`: Override audio buffer size (e.g. `--period 256` or `--period 480`).
 - `--session <PATH>`: Open an existing session directory on startup.
-- `--timeout N`: Automatically exit the process after `N` seconds with exit code `0`.
+- `--timeout N`: Automatically exit the process after `N` seconds. Exit code is `0` on success and `1` if a `--smoke-*` check failed.
 - `--no-engine`: Launch the Direct2D UI shell in standalone mode without starting `libardour`.
 - `--no-splash`: Suppress the startup splash screen.
 
 ### Automated Smoke Test Flags
 
-`--smoke-<name>` is not a closed list. The set is whatever `ShellWindow::run_smoke_check` / `has_smoke` dispatch in [`win_ardour/shell_window.cc`](win_ardour/shell_window.cc). The rows below are examples. Run a flag with `--timeout 3` for a headless pass:
+The `--smoke-<name>` set is whatever `ShellWindow::run_smoke_check` / `has_smoke` dispatch in [`win_ardour/shell_window.cc`](win_ardour/shell_window.cc). An unknown name exits 1. The rows below are examples. Run a flag with `--timeout 3` for a headless pass:
 
 | Flag | Subsystem Tested | Success Criteria |
 | :--- | :--- | :--- |
