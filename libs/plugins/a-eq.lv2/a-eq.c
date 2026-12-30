@@ -27,18 +27,6 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-#if !(defined COMPILER_MSVC && defined WAF_BUILD)
-#include <complex.h>
-#else
-#include <complex>
-typedef std::complex<double> _dcomplex;
-#define complex ; _dcomplex //Turns double complex to double ; _dcomplex, which works for MSVC.
-#undef  I //Avoid ODR error
-#define I _dcomplex(0.0, 1.0)
-#define cexp std::exp //cexp and cabs identifiers weren't found, so define here
-#define cabs std::abs
-#endif
-
 #ifdef COMPILER_MSVC
 #include <float.h>
 #define isfinite_local(val) (bool)_finite((double)val)
@@ -52,12 +40,22 @@ typedef std::complex<double> _dcomplex;
 #include <lv2/lv2plug.in/ns/lv2core/lv2.h>
 #endif
 
-/* Airdour Windows-only: DSP path has no Cairo. Drop inline-display (LV2_EXTENDED). */
 #if defined(LV2_EXTENDED) && defined(AIRDOUR_WINDOWS_ONLY)
 #undef LV2_EXTENDED
 #endif
 
 #ifdef LV2_EXTENDED
+#if !(defined COMPILER_MSVC && defined WAF_BUILD)
+#include <complex.h>
+#else
+#include <complex>
+typedef std::complex<double> _dcomplex;
+#define complex ; _dcomplex //Turns double complex to double ; _dcomplex, which works for MSVC.
+#undef  I //Avoid ODR error
+#define I _dcomplex(0.0, 1.0)
+#define cexp std::exp //cexp and cabs identifiers weren't found, so define here
+#define cabs std::abs
+#endif
 #include <cairo/cairo.h>
 #include "ardour/lv2_extensions.h"
 #endif

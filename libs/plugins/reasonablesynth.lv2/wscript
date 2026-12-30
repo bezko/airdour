@@ -29,10 +29,12 @@ def build(bld):
               source       = 'lv2.c',
               dep_files    = 'rsynth.c',
               name         = 'reasonablesynth',
+              cflags       = [ bld.env['compiler_flags_dict']['pic'],  bld.env['compiler_flags_dict']['c99'] ],
               target       = '../../LV2/%s/reasonablesynth' % bundle,
               install_path = '${LV2DIR}/%s' % bundle,
               use          = 'LV2_1_0_0'
               )
     obj.env.cshlib_PATTERN = module_pat
+    obj.env.cxxshlib_PATTERN = module_pat
 
 # vi:set ts=4 sw=4 et:

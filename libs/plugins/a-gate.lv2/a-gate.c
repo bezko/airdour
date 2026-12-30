@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026 Airdour contributors
  *
- * ACE Gate — DSP-only noise gate (Threshold + Hold). No Cairo / GTK.
+ * ACE Gate — noise gate (Threshold + Hold).
  */
 
 #include <math.h>
