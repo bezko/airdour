@@ -8,16 +8,6 @@
 #include <cstdio>
 #include <cstring>
 
-namespace {
-
-bool
-contains (const D2D1_RECT_F& r, float x, float y)
-{
-	return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-}
-
-} // namespace
-
 MonitorStrip::MonitorStrip ()
 	: _strip ()
 	, _dim_btn ()
@@ -113,22 +103,22 @@ MonitorStrip::hit_test (float x, float y) const
 	if (!_available) {
 		return MonitorHit::None;
 	}
-	if (contains (_dim_btn, x, y)) {
+	if (ui::contains (_dim_btn, x, y)) {
 		return MonitorHit::Dim;
 	}
-	if (contains (_mono_btn, x, y)) {
+	if (ui::contains (_mono_btn, x, y)) {
 		return MonitorHit::Mono;
 	}
-	if (contains (_mute_btn, x, y)) {
+	if (ui::contains (_mute_btn, x, y)) {
 		return MonitorHit::Mute;
 	}
-	if (contains (_boost_btn, x, y)) {
+	if (ui::contains (_boost_btn, x, y)) {
 		return MonitorHit::Boost;
 	}
 	if (hit_aux_return (x, y)) {
 		return MonitorHit::AuxReturn;
 	}
-	if (_master_lim_ok && contains (_lim_btn, x, y)) {
+	if (_master_lim_ok && ui::contains (_lim_btn, x, y)) {
 		return MonitorHit::MasterLim;
 	}
 	return MonitorHit::None;

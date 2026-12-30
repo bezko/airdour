@@ -1,8 +1,7 @@
 /*
  * Copyright (C) 2026 Airdour contributors
  *
- * UI-thread engine + minimal Session attach for win_ardour.
- * Peak meters, transport, record, import, undo, loop, markers, MIDI.
+ * UI-thread engine host for the Windows Direct2D shell.
  */
 
 #pragma once

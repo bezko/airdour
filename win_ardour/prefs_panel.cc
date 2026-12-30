@@ -10,12 +10,6 @@
 
 namespace {
 
-bool
-contains (const D2D1_RECT_F& r, float x, float y)
-{
-	return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-}
-
 /* Keep the head of a long device name; endpoint suffixes are similar. */
 const wchar_t*
 truncate_name (const wchar_t* src, wchar_t* buf, size_t cap, size_t max_chars)
@@ -352,77 +346,77 @@ PrefsPanel::hit_test (float x, float y) const
 	if (!_visible) {
 		return PrefsHit::None;
 	}
-	if (contains (_close_btn, x, y)) {
+	if (ui::contains (_close_btn, x, y)) {
 		return PrefsHit::Close;
 	}
-	if (contains (_be_dummy, x, y)) {
+	if (ui::contains (_be_dummy, x, y)) {
 		return PrefsHit::BackendDummy;
 	}
-	if (contains (_be_wasapi, x, y)) {
+	if (ui::contains (_be_wasapi, x, y)) {
 		return PrefsHit::BackendWasapi;
 	}
-	if (contains (_per_auto, x, y)) {
+	if (ui::contains (_per_auto, x, y)) {
 		return PrefsHit::PeriodAuto;
 	}
-	if (contains (_per_480, x, y)) {
+	if (ui::contains (_per_480, x, y)) {
 		return PrefsHit::Period480;
 	}
-	if (contains (_per_512, x, y)) {
+	if (ui::contains (_per_512, x, y)) {
 		return PrefsHit::Period512;
 	}
-	if (contains (_mode_shared, x, y)) {
+	if (ui::contains (_mode_shared, x, y)) {
 		return PrefsHit::WasapiShared;
 	}
-	if (contains (_mode_exclusive, x, y)) {
+	if (ui::contains (_mode_exclusive, x, y)) {
 		return PrefsHit::WasapiExclusive;
 	}
-	if (contains (_click_btn, x, y)) {
+	if (ui::contains (_click_btn, x, y)) {
 		return PrefsHit::ClickToggle;
 	}
-	if (contains (_snap_btn, x, y)) {
+	if (ui::contains (_snap_btn, x, y)) {
 		return PrefsHit::SnapToggle;
 	}
-	if (contains (_out_prev, x, y)) {
+	if (ui::contains (_out_prev, x, y)) {
 		return PrefsHit::OutDevicePrev;
 	}
-	if (contains (_out_next, x, y)) {
+	if (ui::contains (_out_next, x, y)) {
 		return PrefsHit::OutDeviceNext;
 	}
-	if (_separate_io && contains (_in_prev, x, y)) {
+	if (_separate_io && ui::contains (_in_prev, x, y)) {
 		return PrefsHit::InDevicePrev;
 	}
-	if (_separate_io && contains (_in_next, x, y)) {
+	if (_separate_io && ui::contains (_in_next, x, y)) {
 		return PrefsHit::InDeviceNext;
 	}
 	/* Catalog rows are handled via hit_vst3_catalog_index before PrefsHit. */
-	if (contains (_tab_vst3_btn, x, y)) {
+	if (ui::contains (_tab_vst3_btn, x, y)) {
 		return PrefsHit::PluginTabVst3;
 	}
-	if (contains (_tab_vst2_btn, x, y)) {
+	if (ui::contains (_tab_vst2_btn, x, y)) {
 		return PrefsHit::PluginTabVst2;
 	}
-	if (contains (_ace_reverb_btn, x, y)) {
+	if (ui::contains (_ace_reverb_btn, x, y)) {
 		return PrefsHit::InsertAceReverb;
 	}
-	if (contains (_vst3_rescan_btn, x, y)) {
+	if (ui::contains (_vst3_rescan_btn, x, y)) {
 		return PrefsHit::Vst3Rescan;
 	}
-	if (contains (_vst2_rescan_btn, x, y)) {
+	if (ui::contains (_vst2_rescan_btn, x, y)) {
 		return PrefsHit::Vst2Rescan;
 	}
-	if (contains (_vst3_bypass_btn, x, y)) {
+	if (ui::contains (_vst3_bypass_btn, x, y)) {
 		return PrefsHit::Vst3Bypass;
 	}
-	if (_vst3_ok && contains (_vst3_unload_btn, x, y)) {
+	if (_vst3_ok && ui::contains (_vst3_unload_btn, x, y)) {
 		return PrefsHit::Vst3Unload;
 	}
-	if (contains (_restart_btn, x, y)) {
+	if (ui::contains (_restart_btn, x, y)) {
 		return PrefsHit::RestartAudio;
 	}
-	if (contains (_save_btn, x, y)) {
+	if (ui::contains (_save_btn, x, y)) {
 		return PrefsHit::Save;
 	}
-	if (contains (_card, x, y)) {
+	if (ui::contains (_card, x, y)) {
 		return PrefsHit::None; /* eat clicks on card */
 	}
 	return PrefsHit::Close; /* click outside → close */
@@ -439,7 +433,7 @@ PrefsPanel::hit_vst3_catalog_index (float x, float y) const
 		return -1;
 	}
 	for (int i = 0; i < count && i < kMaxCatalog; ++i) {
-		if (_vst3_catalog_row[i].right > _vst3_catalog_row[i].left && contains (_vst3_catalog_row[i], x, y)) {
+		if (_vst3_catalog_row[i].right > _vst3_catalog_row[i].left && ui::contains (_vst3_catalog_row[i], x, y)) {
 			return i;
 		}
 	}
@@ -492,7 +486,7 @@ PrefsPanel::hit_vst3_param_reset (float x, float y) const
 	                  : EngineSnapshot::kMaxVst3Params;
 	for (int i = 0; i < n; ++i) {
 		const D2D1_RECT_F& r = _vst3_param_reset_btn[i];
-		if (r.right > r.left && contains (r, x, y)) {
+		if (r.right > r.left && ui::contains (r, x, y)) {
 			return i;
 		}
 	}

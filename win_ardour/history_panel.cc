@@ -8,16 +8,6 @@
 #include <cstdio>
 #include <cstring>
 
-namespace {
-
-bool
-contains (const D2D1_RECT_F& r, float x, float y)
-{
-	return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-}
-
-} // namespace
-
 HistoryPanel::HistoryPanel ()
 	: _panel ()
 	, _undo_btn ()
@@ -92,21 +82,21 @@ HistoryPanel::hit_test (float x, float y, int* out_row) const
 	if (!_available) {
 		return HistoryHit::None;
 	}
-	if (contains (_undo_btn, x, y)) {
+	if (ui::contains (_undo_btn, x, y)) {
 		return HistoryHit::UndoBtn;
 	}
-	if (contains (_redo_btn, x, y)) {
+	if (ui::contains (_redo_btn, x, y)) {
 		return HistoryHit::RedoBtn;
 	}
 	for (int i = 0; i < _row_count; ++i) {
-		if (contains (_undo_rows[i], x, y)) {
+		if (ui::contains (_undo_rows[i], x, y)) {
 			if (out_row) {
 				*out_row = i;
 			}
 			return HistoryHit::UndoRow;
 		}
 	}
-	if (_redo_depth > 0 && contains (_redo_next_row, x, y)) {
+	if (_redo_depth > 0 && ui::contains (_redo_next_row, x, y)) {
 		return HistoryHit::RedoNext;
 	}
 	return HistoryHit::None;

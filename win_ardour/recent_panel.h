@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026 Airdour contributors
  *
- * D2D recent-sessions menu anchored under Open. Brand Airdour — no GTK.
+ * D2D recent-sessions menu anchored under Open.
  */
 
 #pragma once
