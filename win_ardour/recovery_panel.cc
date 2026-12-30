@@ -8,16 +8,6 @@
 #include <cstdio>
 #include <cstring>
 
-namespace {
-
-bool
-contains (const D2D1_RECT_F& r, float x, float y)
-{
-	return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-}
-
-} // namespace
-
 RecoveryPanel::RecoveryPanel ()
 	: _card ()
 	, _restore_btn ()
@@ -68,10 +58,10 @@ RecoveryPanel::hit_test (float x, float y) const
 	if (!_visible) {
 		return RecoveryHit::None;
 	}
-	if (contains (_restore_btn, x, y)) {
+	if (ui::contains (_restore_btn, x, y)) {
 		return RecoveryHit::Restore;
 	}
-	if (contains (_discard_btn, x, y)) {
+	if (ui::contains (_discard_btn, x, y)) {
 		return RecoveryHit::Discard;
 	}
 	return RecoveryHit::None;

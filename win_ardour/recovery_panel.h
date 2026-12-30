@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026 Airdour contributors
  *
- * D2D crash-recovery prompt: Restore / Discard. Brand Airdour — no GTK.
+ * D2D crash-recovery prompt: Restore / Discard.
  */
 
 #pragma once

@@ -9,16 +9,6 @@
 #include <cstdio>
 #include <cstring>
 
-namespace {
-
-bool
-contains (const D2D1_RECT_F& r, float x, float y)
-{
-	return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-}
-
-} // namespace
-
 MixerStrip::MixerStrip ()
 	: _color_rgba (0)
 	, _strip ()
@@ -358,7 +348,7 @@ MixerStrip::set_meter_type (int type_0_1)
 bool
 MixerStrip::hit_label (float x, float y) const
 {
-	return contains (_label_rc, x, y);
+	return ui::contains (_label_rc, x, y);
 }
 
 bool
@@ -372,7 +362,7 @@ MixerStrip::hit_fader (float x, float y) const
 bool
 MixerStrip::hit_arm (float x, float y) const
 {
-	return contains (_arm_btn, x, y);
+	return ui::contains (_arm_btn, x, y);
 }
 
 bool
@@ -381,7 +371,7 @@ MixerStrip::hit_mon (float x, float y) const
 	if (_midi_strip) {
 		return false;
 	}
-	return contains (_mon_btn, x, y);
+	return ui::contains (_mon_btn, x, y);
 }
 
 void
@@ -393,13 +383,13 @@ MixerStrip::set_monitor_choice (int choice_0_1_2)
 bool
 MixerStrip::hit_mute (float x, float y) const
 {
-	return contains (_mute_btn, x, y);
+	return ui::contains (_mute_btn, x, y);
 }
 
 bool
 MixerStrip::hit_solo (float x, float y) const
 {
-	return contains (_solo_btn, x, y);
+	return ui::contains (_solo_btn, x, y);
 }
 
 bool
@@ -539,12 +529,11 @@ MixerStrip::hit_fx (float x, float y) const
 		return false;
 	}
 	if (_fx_can_unload && _fx_label[0] != L'\0') {
-		if (contains (_fx_unload_btn, x, y) || contains (_fx_bypass_btn, x, y)
-		    || hit_fx_param_reset (x, y) >= 0) {
+		if (ui::contains (_fx_unload_btn, x, y) || ui::contains (_fx_bypass_btn, x, y) || hit_fx_param_reset (x, y) >= 0) {
 			return false; /* owned by hit_fx_unload / bypass / reset chips */
 		}
 	}
-	return contains (_fx_btn, x, y);
+	return ui::contains (_fx_btn, x, y);
 }
 
 bool
@@ -553,7 +542,7 @@ MixerStrip::hit_fx_unload (float x, float y) const
 	if (_midi_strip || _narrow || !_fx_can_unload || _fx_label[0] == L'\0') {
 		return false;
 	}
-	return contains (_fx_unload_btn, x, y);
+	return ui::contains (_fx_unload_btn, x, y);
 }
 
 bool
@@ -562,7 +551,7 @@ MixerStrip::hit_fx_bypass (float x, float y) const
 	if (_midi_strip || _narrow || !_fx_can_unload || _fx_label[0] == L'\0') {
 		return false;
 	}
-	return _fx_bypass_btn.right > _fx_bypass_btn.left && contains (_fx_bypass_btn, x, y);
+	return _fx_bypass_btn.right > _fx_bypass_btn.left && ui::contains (_fx_bypass_btn, x, y);
 }
 
 int
@@ -576,7 +565,7 @@ MixerStrip::hit_fx_param_reset (float x, float y) const
 	                  : EngineSnapshot::kMaxVst3Params;
 	for (int i = 0; i < n; ++i) {
 		const D2D1_RECT_F& r = _fx_param_reset_btn[i];
-		if (r.right > r.left && contains (r, x, y)) {
+		if (r.right > r.left && ui::contains (r, x, y)) {
 			return i;
 		}
 	}

@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026 Airdour contributors
  *
- * D2D About card + brief startup splash. Brand Airdour — no GTK.
+ * D2D About card + brief startup splash.
  */
 
 #pragma once

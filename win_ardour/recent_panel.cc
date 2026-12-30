@@ -8,16 +8,6 @@
 #include <cstdio>
 #include <cstring>
 
-namespace {
-
-bool
-contains (const D2D1_RECT_F& r, float x, float y)
-{
-	return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-}
-
-} // namespace
-
 RecentPanel::RecentPanel ()
 	: _menu ()
 	, _browse_btn ()
@@ -110,18 +100,18 @@ RecentPanel::hit_test (float x, float y) const
 	if (!_visible) {
 		return RecentHit::None;
 	}
-	if (contains (_browse_btn, x, y)) {
+	if (ui::contains (_browse_btn, x, y)) {
 		return RecentHit::Browse;
 	}
 	for (int i = 0; i < _row_count; ++i) {
-		if (contains (_row_btn[i], x, y)) {
+		if (ui::contains (_row_btn[i], x, y)) {
 			return static_cast<RecentHit> ((int)RecentHit::Row0 + i);
 		}
 	}
-	if (contains (_clear_btn, x, y)) {
+	if (ui::contains (_clear_btn, x, y)) {
 		return RecentHit::Clear;
 	}
-	if (contains (_menu, x, y)) {
+	if (ui::contains (_menu, x, y)) {
 		return RecentHit::None;
 	}
 	return RecentHit::Outside;

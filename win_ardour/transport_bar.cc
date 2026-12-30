@@ -11,12 +11,6 @@
 
 namespace {
 
-bool
-contains (const D2D1_RECT_F& r, float x, float y)
-{
-	return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-}
-
 inline float
 clampf (float v, float lo, float hi)
 {
@@ -516,17 +510,17 @@ TransportBar::hit_test (float x, float y) const
 {
 	if (_overflow_open) {
 		for (const MenuRow& row : _menu_rows) {
-			if (!row.heading && contains (row.rect, x, y)) {
+			if (!row.heading && ui::contains (row.rect, x, y)) {
 				return row.hit;
 			}
 		}
-		if (contains (_overflow_btn, x, y)) {
+		if (ui::contains (_overflow_btn, x, y)) {
 			return TransportHit::Overflow;
 		}
 		return TransportHit::None;
 	}
 	for (const HitSlot& s : _hit_rects) {
-		if (contains (s.rect, x, y)) {
+		if (ui::contains (s.rect, x, y)) {
 			return s.hit;
 		}
 	}
@@ -540,10 +534,10 @@ TransportBar::update_hover (float x, float y)
 	_hover_y = y;
 	TransportHit h = TransportHit::None;
 	if (_overflow_open) {
-		if (contains (_menu_bounds, x, y) || contains (_overflow_btn, x, y)) {
+		if (ui::contains (_menu_bounds, x, y) || ui::contains (_overflow_btn, x, y)) {
 			h = hit_test (x, y);
 		}
-	} else if (contains (_bounds, x, y)) {
+	} else if (ui::contains (_bounds, x, y)) {
 		h = hit_test (x, y);
 	}
 	if (h != _hover) {

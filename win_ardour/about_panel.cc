@@ -8,16 +8,6 @@
 #include <cstdio>
 #include <cstring>
 
-namespace {
-
-bool
-contains (const D2D1_RECT_F& r, float x, float y)
-{
-	return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-}
-
-} // namespace
-
 AboutPanel::AboutPanel ()
 	: _card ()
 	, _close_btn ()
@@ -45,11 +35,11 @@ AboutPanel::hit_dismiss_about (float x, float y) const
 	if (!_about_visible) {
 		return false;
 	}
-	if (contains (_close_btn, x, y)) {
+	if (ui::contains (_close_btn, x, y)) {
 		return true;
 	}
 	/* Outside card → dismiss; inside card (not Close) → keep open. */
-	return !contains (_card, x, y);
+	return !ui::contains (_card, x, y);
 }
 
 void

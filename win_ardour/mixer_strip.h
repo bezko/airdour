@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026 Airdour contributors
  *
- * Direct2D mixer track strip: arm + mute/solo + pan + send + FX + fader + meter (not GTK).
+ * Direct2D mixer track strip: arm + mute/solo + pan + send + FX + fader + meter.
  */
 
 #pragma once

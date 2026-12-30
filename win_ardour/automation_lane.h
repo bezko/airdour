@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026 Airdour contributors
  *
- * Direct2D automation curve overlay for one Editor control (not GTK).
+ * Direct2D automation curve overlay for one Editor control.
  */
 
 #pragma once
