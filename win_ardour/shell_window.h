@@ -61,7 +61,8 @@ public:
 	~ShellWindow ();
 
 	void set_smoke_flags (const std::set<std::string>& flags) { _smoke_flags = flags; }
-	bool has_smoke (const std::string& name) const { return _smoke_flags.count (name) > 0; }
+	bool has_smoke (const std::string& name) const;
+	bool unknown_smoke_flags () const;
 
 	bool create (HINSTANCE instance, int show_cmd);
 	/** Show brief branded splash (ignored if already dismissed / --no-splash). */
@@ -72,7 +73,7 @@ public:
 	 * When smoke_timeout_secs > 0, create Session/PeakMeter but do not auto-roll
 	 * (avoids intermittent AVs under Dummy/WASAPI during unattended --timeout).
 	 * smoke_* flags exercise paths without changing the plain --timeout
-	 * exit-0 contract when those flags are off.
+	 * success exit when those flags are off.
 	 */
 	bool attach_engine (const std::string& backend_name,
 	                    unsigned smoke_timeout_secs = 0,
@@ -610,5 +611,7 @@ void do_toggle_selection_muted ();
 	int            _midi_cc_number; /* 7 Vol / 1 Mod / 11 Expr / -1 Bend / -2 Pressure */
 
 	std::set<std::string> _smoke_flags;
+	mutable std::set<std::string> _smoke_queried;
+	bool _smoke_dispatch_ran;
 	void run_smoke_check (bool ok, const char* name, std::function<bool()> fn, bool select_lanes = false);
 };
