@@ -287,6 +287,7 @@ cd /d "%~dp0"
 set "PATH=%CD%;%PATH%"
 set "ARDOUR_DLL_PATH=%CD%"
 set "ARDOUR_BACKEND_PATH=%CD%\backends\dummy;%CD%\backends\wasapi"
+set "ARDOUR_DATA_PATH=%CD%"
 if "%~1"=="" (
   if exist "%CD%\backends\wasapi\wasapi_audiobackend.dll" (
     airdour_win_shell.exe --backend WASAPI
@@ -329,7 +330,7 @@ Layout
 ------
 airdour_win_shell.exe   Win32 + Direct2D/DirectWrite shell
 ardour-vst2-bridge-x86.exe  Optional VST2-32 host (when staged)
-run-airdour.bat         Sets PATH / ARDOUR_DLL_PATH / ARDOUR_BACKEND_PATH
+run-airdour.bat         Sets PATH / ARDOUR_DLL_PATH / ARDOUR_BACKEND_PATH / ARDOUR_DATA_PATH
 backends\               Dummy + WASAPI backend DLLs (Engine mode)
 panners\                libardour panner plugins (Engine mode)
 LV2\                    ACE LV2: Reasonable Synth, Reverb, Comp, EQ, Delay, Limiter, Gate
