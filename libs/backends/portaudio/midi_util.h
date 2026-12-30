@@ -21,6 +21,7 @@
 
 #include <cstddef>
 #include <stdint.h>
+#include <string>
 
 struct MidiEventHeader {
 	uint64_t time;
@@ -35,5 +36,22 @@ struct MidiEventHeader {
 // rename to get_midi_message_size?
 // @return -1 to indicate error
 int get_midi_msg_length (uint8_t status_byte);
+
+#if defined(_WIN32) && defined(_WINDOWS_)
+static inline std::string
+pname_to_utf8 (const WCHAR* pname)
+{
+	if (!pname) {
+		return std::string ();
+	}
+	int n = WideCharToMultiByte (CP_UTF8, 0, pname, -1, NULL, 0, NULL, NULL);
+	if (n <= 1) {
+		return std::string ();
+	}
+	std::string out (n - 1, '\0');
+	WideCharToMultiByte (CP_UTF8, 0, pname, -1, &out[0], n, NULL, NULL);
+	return out;
+}
+#endif
 
 #endif

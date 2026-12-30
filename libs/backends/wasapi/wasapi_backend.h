@@ -45,7 +45,7 @@ public:
 	void*         get_buffer (pframes_t nframes);
 
 private:
-	Sample _buffer[8192];
+	Sample _buffer[WASAPI_MAX_PERIOD_FRAMES];
 };
 
 /** Event stored in a WASAPI MIDI port buffer (same shape as PortAudio/ALSA). */

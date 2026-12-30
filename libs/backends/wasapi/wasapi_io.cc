@@ -31,6 +31,8 @@
 #include <functiondiscoverykeys_devpkey.h>
 #include <avrt.h>
 
+#include "midi_util.h"
+
 struct WasapiIO::ComState {
 	IMMDeviceEnumerator* enumerator;
 	IAudioClient* render_client;
@@ -69,21 +71,6 @@ struct WasapiIO::ComState {
 	{
 	}
 };
-
-static std::string
-wide_to_utf8 (LPCWSTR w)
-{
-	if (!w) {
-		return std::string ();
-	}
-	int n = WideCharToMultiByte (CP_UTF8, 0, w, -1, NULL, 0, NULL, NULL);
-	if (n <= 1) {
-		return std::string ();
-	}
-	std::string out (n - 1, '\0');
-	WideCharToMultiByte (CP_UTF8, 0, w, -1, &out[0], n, NULL, NULL);
-	return out;
-}
 
 static uint32_t
 hns_to_frames (REFERENCE_TIME hns, float sr)
@@ -334,7 +321,6 @@ void
 WasapiIO::recommended_buffer_sizes (std::vector<uint32_t>& sizes) const
 {
 	sizes.clear ();
-	/* Prefer multiples of the shared quantum; keep laptop-friendly range. */
 	const uint32_t q = std::max (64u, _min_period_frames ? _min_period_frames : 64u);
 	const uint32_t candidates[] = {
 		q,
@@ -445,13 +431,13 @@ WasapiIO::enumerate_devices (std::vector<DeviceInfo>& devices)
 				PROPVARIANT var;
 				PropVariantInit (&var);
 				if (SUCCEEDED (props->GetValue (PKEY_Device_FriendlyName, &var)) && var.pwszVal) {
-					name = wide_to_utf8 (var.pwszVal);
+					name = pname_to_utf8 (var.pwszVal);
 				}
 				PropVariantClear (&var);
 				props->Release ();
 			}
 			DeviceInfo info;
-			info.id = wide_to_utf8 (idw);
+			info.id = pname_to_utf8 (idw);
 			info.name = name;
 			info.is_input = (flows[f] == eCapture);
 			info.is_output = (flows[f] == eRender);
@@ -499,13 +485,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 {
 	close ();
 	_exclusive_active = false;
-	/* Env override for CI / scripting (1/y/Y). */
-	if (!_exclusive_requested) {
-		const char* env = std::getenv ("AIRDOUR_WASAPI_EXCLUSIVE");
-		if (env && env[0] && (env[0] == '1' || env[0] == 'y' || env[0] == 'Y')) {
-			_exclusive_requested = true;
-		}
-	}
 
 #ifndef _WIN32
 	(void)output_name_or_id;
@@ -513,6 +492,13 @@ WasapiIO::open (const std::string& output_name_or_id,
 	(void)frames_per_period;
 	return -1;
 #else
+	bool want_exclusive = _exclusive_requested;
+	/* Open-time override only; do not persist into _exclusive_requested. */
+	const char* env = std::getenv ("AIRDOUR_WASAPI_EXCLUSIVE");
+	if (env && env[0] && (env[0] == '1' || env[0] == 'y' || env[0] == 'Y')) {
+		want_exclusive = true;
+	}
+
 	if (_cached_devices.empty ()) {
 		std::vector<DeviceInfo> tmp;
 		enumerate_devices (tmp);
@@ -562,7 +548,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 		_default_period_frames = std::max (_min_period_frames * 2, 480u);
 	}
 
-	/* Prefer Win10 GetSharedModeEnginePeriod when present. */
 	UINT32 default_period = 0, fundamental = 0, min_period_f = 0, max_period_f = 0;
 	IAudioClient3* ac3 = 0;
 	if (SUCCEEDED (_com->render_client->QueryInterface (__uuidof (IAudioClient3), (void**)&ac3)) && ac3) {
@@ -601,10 +586,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 		return p;
 	};
 
-	/*
-	 * Build a try ladder. Explicit --period / set_buffer_size is tried first;
-	 * Auto prefers low shared periods then falls back toward ~10 ms.
-	 */
 	std::vector<uint32_t> try_periods;
 	auto push_unique = [&try_periods] (uint32_t p) {
 		if (p == 0) {
@@ -618,15 +599,11 @@ WasapiIO::open (const std::string& output_name_or_id,
 	if (explicit_period) {
 		push_unique (snap_period (frames_per_period));
 	} else {
-		/* Product Auto ladder (lowest → fallback). 240 ≈ 5 ms @ 48 kHz. */
 		push_unique (snap_period (128));
 		push_unique (snap_period (240));
 		push_unique (snap_period (256));
 		push_unique (snap_period (_default_period_frames));
-		push_unique (snap_period (ten_ms ? ten_ms : 480u));
-		push_unique (snap_period (480));
 	}
-	/* Always keep a 10 ms safety net as last resort. */
 	push_unique (snap_period (ten_ms ? ten_ms : 480u));
 	push_unique (snap_period (480));
 
@@ -643,8 +620,7 @@ WasapiIO::open (const std::string& output_name_or_id,
 	uint32_t period = try_periods.empty () ? snap_period (480) : try_periods.front ();
 	bool opened = false;
 
-	/* Exclusive render: try mix / closest format, recreate client on failure. */
-	if (_exclusive_requested) {
+	if (want_exclusive) {
 		WAVEFORMATEX* closest = 0;
 		HRESULT fmt_hr = _com->render_client->IsFormatSupported (
 			AUDCLNT_SHAREMODE_EXCLUSIVE, _com->render_mix, &closest);
@@ -743,7 +719,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 		}
 
 		if (!opened) {
-			/* Classic shared Initialize → device default event cadence. */
 			period = snap_period (_default_period_frames ? _default_period_frames
 								     : (ten_ms ? ten_ms : 480u));
 			hr = _com->render_client->Initialize (
@@ -763,7 +738,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 			opened = true;
 		}
 
-		/* Prefer the period the audio engine actually settled on. */
 		if (ac3) {
 			WAVEFORMATEX* cur_fmt = 0;
 			UINT32 cur_period = 0;
@@ -798,6 +772,10 @@ WasapiIO::open (const std::string& output_name_or_id,
 	if (_exclusive_active) {
 		_period_frames = _com->render_buffer_frames;
 	}
+	if (_period_frames > WASAPI_MAX_PERIOD_FRAMES) {
+		close ();
+		return -1;
+	}
 
 	hr = _com->render_client->GetService (__uuidof (IAudioRenderClient), (void**)&_com->render);
 	if (FAILED (hr) || !_com->render) {
@@ -805,7 +783,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 		return -1;
 	}
 
-	/* Optional capture — clocked by render event; resample when mix rates differ. */
 	_com->capture_enabled = false;
 	_capture_channels = 0;
 	_capture_rate_mismatch = false;
@@ -925,7 +902,6 @@ WasapiIO::open (const std::string& output_name_or_id,
 		}
 	}
 
-	/* Measured stream latencies (100ns units → frames at render rate). */
 	_measured_playback_latency = 0;
 	_measured_capture_latency = 0;
 	REFERENCE_TIME play_lat = 0;
